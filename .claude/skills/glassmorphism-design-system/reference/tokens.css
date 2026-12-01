@@ -1,0 +1,109 @@
+/* Blackjack Strategy Lab: starter glass design tokens.
+   Owner: Lumen (UI). Adjust values here, then mirror them in the Tailwind theme. */
+
+:root {
+  /* Table */
+  --felt-1: #0f5132;
+  --felt-2: #08301e;
+  --table-bg: radial-gradient(120% 90% at 50% 20%, var(--felt-1) 0%, var(--felt-2) 70%, #03140c 100%);
+
+  /* Text */
+  --text-primary: rgba(255, 255, 255, 0.96);
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --text-on-light: #111316;
+
+  /* Accents */
+  --accent: #0a84ff;        /* system blue-like */
+  --win: #30d158;
+  --loss: #ff453a;
+  --push: #ffd60a;
+  --count-hot: #ff9f0a;
+
+  /* Glass fills */
+  --glass-thin-bg: rgba(255, 255, 255, 0.08);
+  --glass-regular-bg: rgba(255, 255, 255, 0.14);
+  --glass-thick-bg: rgba(255, 255, 255, 0.24);
+  --glass-fallback: rgba(18, 28, 24, 0.92);
+
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-highlight: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 40%);
+
+  --blur-thin: 16px;
+  --blur-regular: 24px;
+  --blur-thick: 40px;
+  --saturate: 170%;
+
+  /* Shape and depth */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --shadow-glass: 0 1px 1px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.18), 0 24px 64px rgba(0, 0, 0, 0.22);
+
+  /* Motion */
+  --dur-instant: 100ms;
+  --dur-quick: 180ms;
+  --dur-base: 280ms;
+  --dur-slow: 420ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1.2);
+
+  /* Type */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --felt-1: #1b7a4f;
+    --felt-2: #0f5132;
+    --glass-thin-bg: rgba(255, 255, 255, 0.35);
+    --glass-regular-bg: rgba(255, 255, 255, 0.5);
+    --glass-thick-bg: rgba(255, 255, 255, 0.68);
+    --glass-fallback: rgba(245, 247, 246, 0.95);
+    --glass-border: rgba(255, 255, 255, 0.6);
+    --text-primary: #111316;
+    --text-secondary: rgba(17, 19, 22, 0.7);
+  }
+}
+
+.glass {
+  position: relative;
+  background: var(--glass-regular-bg);
+  -webkit-backdrop-filter: blur(var(--blur-regular)) saturate(var(--saturate));
+  backdrop-filter: blur(var(--blur-regular)) saturate(var(--saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-glass);
+  color: var(--text-primary);
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-highlight);
+  pointer-events: none;
+}
+.glass-thin {
+  background: var(--glass-thin-bg);
+  -webkit-backdrop-filter: blur(var(--blur-thin)) saturate(var(--saturate));
+  backdrop-filter: blur(var(--blur-thin)) saturate(var(--saturate));
+}
+.glass-thick {
+  background: var(--glass-thick-bg);
+  -webkit-backdrop-filter: blur(var(--blur-thick)) saturate(var(--saturate));
+  backdrop-filter: blur(var(--blur-thick)) saturate(var(--saturate));
+  border-radius: var(--radius-lg);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--glass-fallback); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: var(--glass-fallback); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .glass { background: var(--glass-fallback); border-color: var(--text-primary); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-quick: 1ms; --dur-base: 1ms; --dur-slow: 1ms; }
+}

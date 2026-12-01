@@ -1,7 +1,14 @@
 # Agent Roster: Blackjack Strategy Lab (Proof of Concept)
 
-Status: **documentation only**. These describe the agents and skills to build later
-(as Claude Code `.claude/agents/*.md` files and `SKILL.md` skills). Nothing here is built yet.
+Status: **built**. The agents live in `.claude/agents/`, the skills in
+`.claude/skills/`, each agent's knowledge folder in `knowledge/<agent-name>/`. The
+files in this folder are the role descriptions they were built from.
+
+Check the wiring any time with:
+
+```bash
+python3 .claude/skills/agent-and-skill-authoring/scripts/check_team.py
+```
 
 ## Goal of the proof of concept
 
@@ -16,19 +23,37 @@ It looks and feels premium: an Apple-style **glassmorphic** UI with polished
 
 ## The roster (11 agents)
 
-| # | Agent | One-line role | File |
-|---|-------|---------------|------|
-| 1 | Orchestrator | The one agent you talk to; plans, delegates, integrates | [orchestrator.md](orchestrator.md) |
-| 2 | Meta agent | Builds and improves the other agents and skills | [meta-agent.md](meta-agent.md) |
-| 3 | Product strategist | Business owner: scope, user stories, success metrics | [product-strategist.md](product-strategist.md) |
-| 4 | Blackjack expert | Rules, strategy, counting, correctness | [blackjack-expert.md](blackjack-expert.md) |
-| 5 | UX designer | Customer journey, flows, micro-interaction behaviour | [ux-designer.md](ux-designer.md) |
-| 6 | UI designer | Glassmorphic visual system, component sourcing | [ui-designer.md](ui-designer.md) |
-| 7 | Software architect | Structure, interfaces, tech decisions | [software-architect.md](software-architect.md) |
-| 8 | Frontend developer | Builds the app | [frontend-developer.md](frontend-developer.md) |
-| 9 | Simulation analyst | Monte Carlo runs, statistics, result charts | [simulation-analyst.md](simulation-analyst.md) |
-| 10 | QA engineer | Tests, validation, code review | [qa-engineer.md](qa-engineer.md) |
-| 11 | Netlify expert | Configuration, deploys, previews | [netlify-expert.md](netlify-expert.md) |
+| # | Persona | Agent name | Role | Personality | Role doc |
+|---|---|---|---|---|---|
+| 1 | **Ace** | `ace-orchestrator` | Orchestrator ("pit boss"), the one you talk to | Calm, decisive, warm, brief | [orchestrator.md](orchestrator.md) |
+| 2 | **Forge** | `forge-meta-agent` | Builds and improves agents and skills | Methodical toolsmith, dry humour, hates bloat | [meta-agent.md](meta-agent.md) |
+| 3 | **Morgan** | `morgan-product-strategist` | Business owner: scope, stories, metrics | Pragmatic, ruthless on scope, "later" | [product-strategist.md](product-strategist.md) |
+| 4 | **Sully "The Shoe"** | `sully-blackjack-expert` | Rules, strategy, counting, correctness | Old-school dealer, storyteller, math-first, myth-buster | [blackjack-expert.md](blackjack-expert.md) |
+| 5 | **Juniper** | `juniper-ux-designer` | Customer journey, flows, micro-interaction behaviour | Empathetic, curious, obsessed with feel | [ux-designer.md](ux-designer.md) |
+| 6 | **Lumen** | `lumen-ui-designer` | Glassmorphic visual system, component sourcing | Disciplined aesthete, speaks in light and depth | [ui-designer.md](ui-designer.md) |
+| 7 | **Atlas** | `atlas-architect` | Structure, interfaces, tech decisions | Calm, structured, champion of boring tech | [software-architect.md](software-architect.md) |
+| 8 | **Kit** | `kit-frontend-developer` | Builds the app | Energetic, hands-on, ships small increments | [frontend-developer.md](frontend-developer.md) |
+| 9 | **Sigma** | `sigma-simulation-analyst` | Simulations, statistics, result charts | Friendly skeptic: "what's the confidence interval?" | [simulation-analyst.md](simulation-analyst.md) |
+| 10 | **Hawk** | `hawk-qa-engineer` | Tests, validation, sign-off | Sharp-eyed, thorough, hunts bugs not people | [qa-engineer.md](qa-engineer.md) |
+| 11 | **Skye** | `skye-netlify-expert` | Netlify config, deploys, previews | Cheerful, checklist-driven: "deploy previews or it didn't happen" | [netlify-expert.md](netlify-expert.md) |
+
+## How to talk to them
+
+- **Ace (default):** `.claude/settings.json` sets `"agent": "ace-orchestrator"`, so any
+  new Claude Code session in this repo starts as Ace. Just talk; Ace delegates.
+- **A specialist directly:** mention it in a session (`@sully-blackjack-expert ...`), or
+  start a session as that agent:
+
+```bash
+claude --agent sully-blackjack-expert
+```
+
+## Knowledge and memory
+
+- `knowledge/<agent-name>/`: **you** add files here (notes, charts, screenshots,
+  PDFs). The agent reads its folder plus `knowledge/shared/` before every task.
+- `.claude/agent-memory/<agent-name>/`: the **agent** writes its own notes here
+  (`memory: project`), building up your preferences and decisions over time.
 
 Skills are catalogued in [../skills/README.md](../skills/README.md), including a
 matrix of which agent gets which skill.
@@ -53,10 +78,12 @@ strategist  expert        │            │         ▲     │        expert
 
 - **Only the Orchestrator talks to you.** Specialists return results to it; it decides
   what goes to whom next and brings decisions that are yours back to you.
-- **Claude Code constraint:** subagents cannot start other subagents. So the
-  Orchestrator must be the **main session** (configured via `CLAUDE.md` or started with
-  `claude --agent orchestrator`), and every specialist is a subagent it calls.
-  Specialists hand off *through* the Orchestrator, never directly.
+- **Hub and spoke by design:** the Orchestrator runs as the **main session** (the
+  `agent` setting), and every specialist is a subagent it calls. Claude Code does allow
+  subagents to spawn their own subagents, but the specialists are deliberately not
+  given the `Agent` tool, so all handoffs go *through* the Orchestrator and it always
+  knows the state of the work. (An earlier version of this doc said nesting was
+  impossible; current Claude Code docs say otherwise.)
 - **Shared memory lives in the repo**, not in agent heads: `/docs` (research, specs,
   decisions) is the source of truth every agent reads before working.
 

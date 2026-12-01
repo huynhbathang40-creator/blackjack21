@@ -1,0 +1,44 @@
+# Netlify configuration template for the Blackjack Strategy Lab (Vite + React SPA).
+# Copy to the repository root as netlify.toml and adjust.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Match the Node version used locally and in CI.
+  NODE_VERSION = "22"
+
+# Optional: proxy the Deck of Cards API through the same origin.
+# The app then calls /api/deck/... instead of https://deckofcardsapi.com/api/deck/...
+[[redirects]]
+  from = "/api/deck/*"
+  to = "https://deckofcardsapi.com/api/deck/:splat"
+  status = 200
+  force = true
+
+# Single-page app fallback: must come after more specific rules.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Long cache for fingerprinted build assets.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Always revalidate the HTML shell so new deploys show up.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

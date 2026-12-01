@@ -1,8 +1,19 @@
 # Skills Catalog
 
-Status: **documentation only**. Each entry below becomes one
-`.claude/skills/<name>/SKILL.md` later. A skill is reusable know-how; an agent is a
-role. One skill can be given to several agents.
+Status: **built**. Each entry below is a skill in `.claude/skills/<name>/SKILL.md`.
+A skill is reusable know-how; an agent is a role. One skill can be given to several
+agents.
+
+How agents get skills: each agent **preloads** its core skills (the `skills:` list in
+its agent file, full content injected at start). Every other skill is still available
+on demand through the Skill tool, so ○ skills load only when a task needs them.
+
+Skills with reference data:
+- `basic-strategy/reference/multideck-s17-das.json`
+- `card-counting/reference/systems.json`, `card-counting/reference/hi-lo-deviations.json`
+- `glassmorphism-design-system/reference/tokens.css`
+- `netlify-deploy/reference/netlify.toml`
+- `agent-and-skill-authoring/scripts/check_team.py` (wiring check)
 
 ## Skill × agent matrix
 

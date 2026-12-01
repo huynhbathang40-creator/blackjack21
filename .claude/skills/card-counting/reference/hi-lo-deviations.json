@@ -1,0 +1,31 @@
+{
+  "name": "Hi-Lo index plays, multi-deck, dealer stands on soft 17",
+  "source": "Illustrious 18 and Fab 4 as popularised by Don Schlesinger, Blackjack Attack. Index values vary slightly between sources and rule sets; verify before relying on them.",
+  "semantics": "Apply 'action' when the true count is >= index (or <= index when direction is 'atOrBelow'); otherwise play basic strategy.",
+  "illustrious18": [
+    { "hand": "insurance", "upcard": "A",  "action": "take insurance", "index": 3,  "direction": "atOrAbove" },
+    { "hand": "16",        "upcard": "10", "action": "S",  "index": 0,  "direction": "atOrAbove" },
+    { "hand": "15",        "upcard": "10", "action": "S",  "index": 4,  "direction": "atOrAbove" },
+    { "hand": "10,10",     "upcard": "5",  "action": "P",  "index": 5,  "direction": "atOrAbove" },
+    { "hand": "10,10",     "upcard": "6",  "action": "P",  "index": 4,  "direction": "atOrAbove" },
+    { "hand": "10",        "upcard": "10", "action": "D",  "index": 4,  "direction": "atOrAbove" },
+    { "hand": "12",        "upcard": "3",  "action": "S",  "index": 2,  "direction": "atOrAbove" },
+    { "hand": "12",        "upcard": "2",  "action": "S",  "index": 3,  "direction": "atOrAbove" },
+    { "hand": "11",        "upcard": "A",  "action": "D",  "index": 1,  "direction": "atOrAbove" },
+    { "hand": "9",         "upcard": "2",  "action": "D",  "index": 1,  "direction": "atOrAbove" },
+    { "hand": "10",        "upcard": "A",  "action": "D",  "index": 4,  "direction": "atOrAbove" },
+    { "hand": "9",         "upcard": "7",  "action": "D",  "index": 3,  "direction": "atOrAbove" },
+    { "hand": "16",        "upcard": "9",  "action": "S",  "index": 5,  "direction": "atOrAbove" },
+    { "hand": "13",        "upcard": "2",  "action": "H",  "index": -1, "direction": "below" },
+    { "hand": "12",        "upcard": "4",  "action": "H",  "index": 0,  "direction": "below" },
+    { "hand": "12",        "upcard": "5",  "action": "H",  "index": -2, "direction": "below" },
+    { "hand": "12",        "upcard": "6",  "action": "H",  "index": -1, "direction": "below" },
+    { "hand": "13",        "upcard": "3",  "action": "H",  "index": -2, "direction": "below" }
+  ],
+  "fab4": [
+    { "hand": "14", "upcard": "10", "action": "R", "index": 3, "direction": "atOrAbove" },
+    { "hand": "15", "upcard": "10", "action": "R", "index": 0, "direction": "atOrAbove" },
+    { "hand": "15", "upcard": "9",  "action": "R", "index": 2, "direction": "atOrAbove" },
+    { "hand": "15", "upcard": "A",  "action": "R", "index": 1, "direction": "atOrAbove" }
+  ]
+}

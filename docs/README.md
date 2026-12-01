@@ -10,7 +10,11 @@ techniques. Deployed on Netlify.
   a blackjack game, card values, card-counting tags, strategy experiments, and the
   recommended architecture.
 
-## Team (documentation only, not built yet)
-- [agents/README.md](agents/README.md): the 11-agent roster, how they work together,
-  ownership boundaries, tech stack and build order. One file per agent in `agents/`.
-- [skills/README.md](skills/README.md): catalog of 25 skills and which agent uses each.
+## Team (built)
+- [agents/README.md](agents/README.md): the 11-agent roster with personas, how to talk
+  to them, how they work together, ownership boundaries, tech stack and build order.
+  One role doc per agent in `agents/`; the agents themselves are in `.claude/agents/`.
+- [skills/README.md](skills/README.md): catalog of 25 skills and which agent uses each;
+  the skills themselves are in `.claude/skills/`.
+- [agents/CHANGELOG.md](agents/CHANGELOG.md): changes to agents and skills.
+- Knowledge folders for each agent: [`../knowledge/`](../knowledge/README.md).

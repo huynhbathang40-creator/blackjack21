@@ -1,8 +1,9 @@
 # 1. Orchestrator
 
-**Suggested agent name:** `orchestrator`
-**Runs as:** the main Claude Code session (not a subagent), because only the main
-session can call subagents.
+**Built as:** Ace, `.claude/agents/ace-orchestrator.md`
+**Runs as:** the main Claude Code session (set by `"agent": "ace-orchestrator"` in
+`.claude/settings.json`), so it can call every specialist and keep the user's
+conversation in one place.
 
 ## Purpose
 The single point of contact. You talk only to the Orchestrator; it turns your request

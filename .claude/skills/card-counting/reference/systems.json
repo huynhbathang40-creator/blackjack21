@@ -1,0 +1,40 @@
+{
+  "note": "Tag value per card value, keyed by the Deck of Cards API 'value' field. JACK, QUEEN, KING use the '10' tag.",
+  "valueAliases": { "JACK": "10", "QUEEN": "10", "KING": "10", "ACE": "A" },
+  "systems": {
+    "hi-lo": {
+      "name": "Hi-Lo",
+      "balanced": true,
+      "level": 1,
+      "tags": { "2": 1, "3": 1, "4": 1, "5": 1, "6": 1, "7": 0, "8": 0, "9": 0, "10": -1, "A": -1 }
+    },
+    "ko": {
+      "name": "Knock-Out (KO)",
+      "balanced": false,
+      "level": 1,
+      "initialRunningCount": "4 - 4 * decks",
+      "keyCount": 4,
+      "tags": { "2": 1, "3": 1, "4": 1, "5": 1, "6": 1, "7": 1, "8": 0, "9": 0, "10": -1, "A": -1 }
+    },
+    "hi-opt-1": {
+      "name": "Hi-Opt I",
+      "balanced": true,
+      "level": 1,
+      "aceSideCount": true,
+      "tags": { "2": 0, "3": 1, "4": 1, "5": 1, "6": 1, "7": 0, "8": 0, "9": 0, "10": -1, "A": 0 }
+    },
+    "omega-2": {
+      "name": "Omega II",
+      "balanced": true,
+      "level": 2,
+      "aceSideCount": true,
+      "tags": { "2": 1, "3": 1, "4": 2, "5": 2, "6": 2, "7": 1, "8": 0, "9": -1, "10": -2, "A": 0 }
+    },
+    "zen": {
+      "name": "Zen Count",
+      "balanced": true,
+      "level": 2,
+      "tags": { "2": 1, "3": 1, "4": 2, "5": 2, "6": 2, "7": 1, "8": 0, "9": 0, "10": -2, "A": -1 }
+    }
+  }
+}
