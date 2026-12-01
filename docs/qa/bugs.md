@@ -34,7 +34,7 @@ Ace routes these. Hawk does not fix non-test code.
 - Evidence: `src/engine/edge-cases-qa.test.ts` › `it.fails("BUG-003: resplitAces on → A,A,A lets the first split hand re-split")`. Flip it to `it` once fixed.
 - Impact: RSA is not in the draft (rules-spec §6) and not settable in the UI. But `RulesConfig` and the simulator accept it and silently ignore it, so a future "RSA on" simulation arm would report wrong numbers. Fix it, or make `normalizeRules`/`validateSimConfig` reject `resplitAces: true` until it is built.
 
-## BUG-004 | Low | Atlas
+## BUG-004 | Low | Atlas | FIXED by Ace (docs updated)
 **ADR-0003 and overview §6 still say "max 2 retries, 8 s timeout". The code now follows Ace's US-10 ruling.**
 
 - Actual code (`src/shoe/apiClient.ts` `API_DEFAULTS`): 1 retry, 300 ms backoff, 4 s per request, 5 s budget per call, plus a 5 s ready deadline in `FallbackShoe`. Tests: `ApiShoe.test.ts` "at most 1 retry…", "skips the retry when the 5 s call budget is nearly spent"; `createShoe.test.ts` "1 attempt + 1 retry (US-10)".

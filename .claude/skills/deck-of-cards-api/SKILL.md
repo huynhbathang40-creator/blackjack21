@@ -51,7 +51,7 @@ interface Shoe {
 
 - Draw the initial 4 cards in one request.
 - On network failure or repeated errors: switch to `LocalShoe` and tell the UI
-  (Juniper's error state), no retry storms (max 2 retries with backoff).
+  (Juniper's error state), no retry storms (max 1 retry, 4 s timeout per request, fall back within ~5 s).
 - Never use the API for bulk simulation; that runs on `LocalShoe`.
 
 ## Test fixtures

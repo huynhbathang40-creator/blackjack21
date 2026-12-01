@@ -212,7 +212,7 @@ invalid → ignored. The current shoe source (`"api" | "local"`) is shown in the
   `GET /deck/new/shuffle/?deck_count=N`. Save the id.
 - `draw(n)`: if `remaining < n`, reshuffle first (emergency mid-round reshuffle, increments
   `generation`). Check `success`; parse `remaining` defensively (`Number(...)`).
-- Retries: max 2 per call, backoff 300 ms then 900 ms, 8 s timeout per request
+- Retries: max 1 per call (backoff 300 ms), 4 s timeout per request, ~5 s total before falling back (Ace ruling for US-10)
   (`AbortController`). 404 on deck → create a new deck once. Then throw `ShoeError`.
 - `FallbackShoe` catches `ShoeError`, creates `LocalShoe({ decks, seed })`, calls
   `onFallback(reason)` once, and serves this and all future calls locally for the session

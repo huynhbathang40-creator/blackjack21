@@ -31,7 +31,7 @@ it.each([
 ## API tests
 Mock `fetch` with fixtures for: new shoe, draw success, over-draw
 (`success:false` with partial cards), 404 expired deck, network error. Assert the
-fallback to `LocalShoe` and that no more than 2 retries happen.
+fallback to `LocalShoe` and that no more than 1 retry happens and fallback occurs within ~5 s.
 
 ## End-to-end (Playwright)
 - Run against `npm run preview` locally and against Netlify deploy previews.

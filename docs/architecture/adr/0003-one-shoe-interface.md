@@ -9,8 +9,8 @@ Interactive play should use the Deck of Cards API (real shuffles, card art). Sim
 need millions of fast, reproducible draws, and e2e tests run without network access.
 
 ## Decision
-A single async `Shoe` interface (interfaces §6). `ApiShoe` wraps the API (max 2 retries,
-8 s timeout, deck id cached in `localStorage`, always reshuffled on load, no piles).
+A single async `Shoe` interface (interfaces §6). `ApiShoe` wraps the API (max 1 retry,
+4 s timeout per request, ~5 s total budget, deck id cached in `localStorage`, always reshuffled on load, no piles).
 `LocalShoe` uses mulberry32 + Fisher–Yates, implements `Shoe` and `SyncShoe`, and emits
 API-format cards. `FallbackShoe` serves from `ApiShoe` and permanently swaps to `LocalShoe`
 on the first `ShoeError`, notifying the UI. `?shoe=local&seed=N` forces a seeded LocalShoe.
