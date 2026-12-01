@@ -62,7 +62,7 @@
   .hand-wrap[data-surrendered="true"] .hand { filter: grayscale(0.8); opacity: 0.7; }
 
   .felt-print {
-    font-size: var(--fs-footnote);
+    font-size: var(--fs-caption);
     line-height: var(--lh-footnote);
     font-weight: var(--fw-semibold);
     letter-spacing: var(--tracking-caps);
@@ -70,6 +70,7 @@
     color: var(--text-secondary);
     text-align: center;
   }
+  @media (min-width: 640px) { .felt-print { font-size: var(--fs-footnote); } }
   :root[data-theme="light"] .felt-print,
   :root[data-theme="light"] .on-felt { color: rgba(255, 255, 255, 0.86); }
   :root[data-theme="light"] .on-felt-strong { color: #ffffff; }
@@ -158,9 +159,14 @@
     gap: var(--space-3);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr auto;
-    grid-template-areas: "bank count" "tools shoe" "table table" "dock dock";
+    grid-template-areas: "bank count" "tools tools" "table table" "dock dock";
   }
-  .play-grid[data-count="false"] { grid-template-areas: "bank bank" "tools shoe" "table table" "dock dock"; }
+  .play-grid[data-count="false"] { grid-template-areas: "bank bank" "tools tools" "table table" "dock dock"; }
+  /* Phones/tablets: toggles and shoe share one row (shoe right-aligned in the same cell). */
+  @media (max-width: 1023px) {
+    .play-grid > .area-shoe { grid-area: tools; justify-self: end; }
+    .play-grid > .area-tools { justify-self: start; }
+  }
   @media (min-width: 1024px) {
     .play-grid,
     .play-grid[data-count="false"] {

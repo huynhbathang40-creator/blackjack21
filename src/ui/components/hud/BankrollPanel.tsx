@@ -33,7 +33,7 @@ export function BankrollPanel({
 
   const tick = prefs.instant || prefs.reduced ? 0 : (TIMING.bankrollTick * prefs.k) / 1000;
   return (
-    <section className={cn("glass glass-regular px-4 py-3 lg:p-5", className)} aria-label="Bankroll">
+    <section className={cn("glass glass-regular self-start px-4 py-3 lg:p-5", className)} aria-label="Bankroll">
       <h2 className="label-caps">Bankroll</h2>
       <p className="flex items-baseline gap-1.5">
         <AnimatedNumber

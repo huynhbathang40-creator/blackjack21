@@ -127,14 +127,14 @@ export function PlayScreen({
     if (!active || overlayOpen || prev === state.phase) return;
     const lost = document.activeElement === document.body || document.activeElement === null || !document.activeElement.isConnected;
     if (state.phase === "roundOver") {
-      (resetRef.current ?? dealRef.current)?.focus();
+      (resetRef.current ?? dealRef.current)?.focus({ preventScroll: true });
     } else if (state.phase === "playerTurn" && lost) {
-      hitRef.current?.focus();
+      hitRef.current?.focus({ preventScroll: true });
     }
   }, [state.phase, active, overlayOpen]);
   // First visit: Deal is focused.
   useEffect(() => {
-    if (active && !settings.firstRunDone) dealRef.current?.focus();
+    if (active && !settings.firstRunDone) dealRef.current?.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -166,7 +166,7 @@ export function PlayScreen({
           onCloseCoach={() => update({ countCoachSeen: true })}
         />
       )}
-      <div className="area-tools flex flex-wrap items-center gap-2 self-start">
+      <div className="area-tools flex items-center gap-2 self-start">
         <Toggle label="Hint" checked={settings.hint} onChange={(v) => update({ hint: v })} />
         <Toggle label="Count" checked={settings.count} onChange={(v) => update({ count: v })} />
       </div>
@@ -190,7 +190,7 @@ export function PlayScreen({
           slowSlot={Boolean(slow && state.pendingDraw?.target === "dealer")}
           initialDeal
         />
-        <div className="flex h-6 items-center" aria-hidden="true">
+        <div className="flex h-5 items-center lg:h-6" aria-hidden="true">
           <AnimatePresence mode="wait">
             {game.peek && (
               <motion.span

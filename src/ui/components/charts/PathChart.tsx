@@ -11,7 +11,7 @@ const SERIES = ["var(--series-a)", "var(--series-b)"];
 export function PathChart({ results, animate }: { readonly results: readonly SimulationResult[]; readonly animate: boolean }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const height = width < 640 ? 220 : 320;
-  const pad = { l: 48, r: 24, t: 12, b: 32 };
+  const pad = { l: 48, r: 24, t: 28, b: 32 };
   const usable = results.filter((r) => r.bankrollPaths.mean.length > 1);
   if (usable.length === 0) return null;
   const every = usable[0]!.bankrollPaths.pointEvery;
@@ -66,7 +66,7 @@ export function PathChart({ results, animate }: { readonly results: readonly Sim
           <text x={width - pad.r} y={height - 2} textAnchor="end" fontSize={12} fill="var(--chart-axis)">
             hands
           </text>
-          <text x={4} y={pad.t - 2} fontSize={12} fill="var(--chart-axis)">
+          <text x={4} y={12} fontSize={12} fill="var(--chart-axis)">
             units
           </text>
           {usable.map((r, i) => (

@@ -56,7 +56,7 @@ export function CountPanel({
   const cold = trueCount <= -2;
   return (
     <section
-      className={cn("glass glass-regular relative px-4 py-3 transition-shadow duration-base lg:p-5", className)}
+      className={cn("glass glass-regular relative self-start px-4 py-3 transition-shadow duration-base lg:p-5", className)}
       style={hot ? { boxShadow: "inset 0 0 0 2px var(--count-hot), var(--shadow-glass)" } : undefined}
       aria-label="Hi-Lo count"
       data-testid="count-panel"

@@ -9,7 +9,7 @@ import { GlassButton } from "../controls/GlassButton";
 export function InsurancePrompt({ game, pressed, prefs }: { readonly game: Game; readonly pressed: string | null; readonly prefs: MotionPrefs }) {
   const noRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    noRef.current?.focus();
+    noRef.current?.focus({ preventScroll: true });
   }, []);
   const hand = game.state.player.hands[0];
   const evenMoney = hand ? hand.cards.length === 2 && handValue(hand.cards).total === 21 : false;
