@@ -1,0 +1,61 @@
+# Netlify configuration for the Blackjack Strategy Lab (Vite + React SPA).
+# Static site only: no Netlify Functions or Edge Functions (ADR 0006).
+# Owner: Skye. Runbook: docs/deploy/netlify.md
+
+[build]
+  command = "npm run build"   # tsc -b && vite build
+  publish = "dist"
+
+[build.environment]
+  # package.json "engines": node >=22; the team builds locally on Node 22.
+  NODE_VERSION = "22"
+
+# Deck of Cards API proxy: intentionally DISABLED.
+# The app calls https://deckofcardsapi.com/api directly (the API sends CORS headers),
+# so a same-origin proxy adds nothing and would be an extra failure point (ADR 0006).
+# Enable only if the ApiShoe base URL is changed to "/api" (for example to swap in a
+# self-hosted API later). If you do, keep it ABOVE the SPA fallback below.
+# [[redirects]]
+#   from = "/api/deck/*"
+#   to = "https://deckofcardsapi.com/api/deck/:splat"
+#   status = 200
+#   force = true
+
+# Single-page app fallback. Not forced, so real files (assets, worker) are served first.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Long cache for fingerprinted build output (JS, CSS, the simulation worker).
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Always revalidate the HTML shell so a new deploy shows up on the next load.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Security headers for every response.
+# CSP notes:
+#   script-src 'self'         Vite emits external module scripts only (no inline scripts).
+#   style-src 'unsafe-inline' Motion sets inline style attributes while animating.
+#   img-src                   card images come from https://deckofcardsapi.com/static/img/
+#   connect-src               the app fetches https://deckofcardsapi.com/api directly.
+#   worker-src 'self' blob:   simulation Web Worker bundled by Vite (same origin).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://deckofcardsapi.com; connect-src 'self' https://deckofcardsapi.com; worker-src 'self' blob:; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
