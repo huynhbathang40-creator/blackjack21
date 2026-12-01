@@ -1,21 +1,46 @@
 /* =============================================================================
    Blackjack Strategy Lab: Tailwind CSS v4 theme mapping
-   Owner: Lumen (UI). Import AFTER tailwindcss and tokens.css.
+   Owner: Lumen (UI). Import AFTER tailwindcss and tokens.css:
+     @import "tailwindcss";
+     @import "./styles/tokens.css";
+     @import "./styles/theme.css";
    `inline` makes utilities reference the runtime CSS variables, so the
-   light/dark switch (data-theme) and the accessibility media queries in
-   tokens.css flow through to every utility class.
-   Raw tokens use different names (--r-*, --font-system) to avoid circular
-   references with Tailwind's own --radius-* / --font-* namespaces.
+   data-theme switch and the accessibility media queries in tokens.css flow
+   through to every utility class.
+   Theme keys never share a name with a raw token (no var(--x) -> var(--x) cycles).
+   This block also contains the standard shadcn colour mapping, so if
+   `shadcn init` writes its own @theme inline block, delete that one.
    ============================================================================= */
 
 @theme inline {
-  /* Colour: bg-accent, text-win-fg, border-glass, ring-ring ... */
+  /* ---- shadcn vocabulary (bg-primary, text-muted-foreground, ring-ring ...) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-pressed: var(--accent-pressed);
-  --color-accent-fg: var(--accent-fg);
-  --color-on-accent: var(--text-on-accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
+  /* ---- Blackjack vocabulary --------------------------------------------- */
+  /* brand blue: bg-brand (solid, white text), text-brand-fg (on glass) */
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-pressed: var(--brand-pressed);
+  --color-brand-fg: var(--brand-fg);
+
+  /* outcomes: bg-win + text-on-solid for pills; text-win-fg on glass-regular/thick */
   --color-win: var(--win-solid);
   --color-win-fg: var(--win-fg);
   --color-loss: var(--loss-solid);
@@ -26,9 +51,6 @@
   --color-count-hot: var(--count-hot);
   --color-count-cold: var(--count-cold);
   --color-on-solid: var(--text-on-solid);
-
-  --color-primary: var(--text-primary);
-  --color-secondary: var(--text-secondary);
   --color-disabled: var(--text-disabled);
 
   --color-felt: var(--felt-2);
@@ -37,30 +59,36 @@
   --color-tint-hover: var(--glass-tint-hover);
   --color-tint-pressed: var(--glass-tint-pressed);
   --color-scrim: var(--scrim);
-  --color-ring: var(--ring);
-  --color-ring-inner: var(--ring-inner);
+  --color-focus: var(--focus-ring);
+  --color-focus-inner: var(--focus-ring-inner);
 
   --color-series-a: var(--series-a);
   --color-series-b: var(--series-b);
   --color-chart-grid: var(--chart-grid);
   --color-chart-axis: var(--chart-axis);
+  --color-chart-zero: var(--chart-zero);
 
   --color-card-red: var(--card-red);
   --color-card-black: var(--card-black);
   --color-card-face: var(--card-face);
 
-  /* Radius: rounded-glass-sm / -md / -lg, rounded-card */
+  /* ---- Radius: rounded-glass-sm|md|lg, rounded-playing-card ------------- */
   --radius-glass-xs: var(--r-xs);
   --radius-glass-sm: var(--r-sm);
   --radius-glass-md: var(--r-md);
   --radius-glass-lg: var(--r-lg);
-  --radius-card: var(--card-radius);
+  --radius-playing-card: var(--card-radius);
+  /* shadcn radius scale derived from --radius */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 
-  /* Font: font-sans (default), font-num */
+  /* ---- Font: font-sans (default), font-num ------------------------------ */
   --font-sans: var(--font-system);
   --font-num: var(--font-mono-num);
 
-  /* Type scale: text-footnote, text-body, text-title1, text-display ... */
+  /* ---- Type scale: text-footnote, text-body, text-title1, text-display -- */
   --text-caption: var(--fs-caption);
   --text-caption--line-height: var(--lh-caption);
   --text-footnote: var(--fs-footnote);
@@ -78,25 +106,24 @@
   --text-display: var(--fs-display);
   --text-display--line-height: var(--lh-display);
 
-  /* Shadow: shadow-panel, shadow-panel-sm, shadow-playing-card, shadow-playing-card-lift,
-     shadow-chip-drop. (Names differ from raw tokens to avoid var(--x): var(--x) cycles.) */
+  /* ---- Shadow: shadow-panel, shadow-playing-card, shadow-chip-drop ------ */
   --shadow-panel: var(--shadow-glass);
   --shadow-panel-sm: var(--shadow-glass-sm);
   --shadow-playing-card: var(--shadow-card);
   --shadow-playing-card-lift: var(--shadow-card-lift);
   --shadow-chip-drop: var(--shadow-chip);
 
-  /* Easing: ease-std, ease-emph, ease-exit-fast */
+  /* ---- Easing: ease-std, ease-emph, ease-exit-fast ---------------------- */
   --ease-std: var(--ease-standard);
   --ease-emph: var(--ease-emphasized);
   --ease-exit-fast: var(--ease-exit);
 }
 
-/* Durations are not a Tailwind v4 theme namespace; expose them as utilities. */
+/* Durations from tokens (reduced-motion aware via tokens.css). */
 @utility duration-instant { transition-duration: var(--dur-instant); }
 @utility duration-quick { transition-duration: var(--dur-quick); }
 @utility duration-base { transition-duration: var(--dur-base); }
 @utility duration-slow { transition-duration: var(--dur-slow); }
 
-/* Dark is default; enables `light:` variant for the optional light theme. */
+/* Dark is default; `light:` variant targets the optional light theme. */
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));

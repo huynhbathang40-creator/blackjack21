@@ -28,15 +28,15 @@
     --text-secondary: rgba(255, 255, 255, 0.74);
     --text-disabled: rgba(255, 255, 255, 0.40);  /* decorative only, never sole info */
     --text-on-solid: #111316;                    /* text on win/loss/push/hot pills, light chip */
-    --text-on-accent: #ffffff;
+    --text-on-brand: #ffffff;
 
     /* ---- Brand + semantic colour ---------------------------------------- */
     /* *-fg: coloured TEXT/icons on glass-regular/thick (>= 4.5:1 checked)
        *-solid: pill/badge FILLS carrying --text-on-solid (>= 5.4:1) */
-    --accent: #0066d6;          /* solid fill behind white text (5.4:1) */
-    --accent-hover: #0071e3;    /* 4.7:1 with white */
-    --accent-pressed: #0058b8;
-    --accent-fg: #64b5ff;       /* links, selected state, hint outline on dark glass */
+    --brand: #0066d6;          /* solid fill behind white text (5.4:1) */
+    --brand-hover: #0071e3;    /* 4.7:1 with white */
+    --brand-pressed: #0058b8;
+    --brand-fg: #64b5ff;       /* links, selected state, hint outline on dark glass */
 
     --win-solid: #30d158;   --win-fg: #30d158;
     --loss-solid: #ff453a;  --loss-fg: #ff6961;
@@ -86,10 +86,10 @@
     --shadow-chip: 0 1px 0 rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.35);
 
     /* ---- Focus ring (two-tone: >= 3:1 on any backdrop) ------------------- */
-    --ring: #7cc4ff;
-    --ring-inner: #04140d;
-    --ring-width: 2px;
-    --ring-offset: 2px;
+    --focus-ring: #7cc4ff;
+    --focus-ring-inner: #04140d;
+    --focus-ring-width: 2px;
+    --focus-ring-offset: 2px;
 
     /* ---- Typography ------------------------------------------------------ */
     --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -146,6 +146,30 @@
     --ease-exit: cubic-bezier(0.4, 0, 1, 1);
     --lift-y: -6px;          /* hover/selected card or chip lift */
     --press-scale: 0.97;
+
+    /* ---- shadcn / 21st.dev bridge ----------------------------------------
+       shadcn components read these names. Kit: delete the :root/.dark blocks
+       that `shadcn init` generates; these replace them, so imported components
+       restyle to our tokens automatically. */
+    --background: var(--felt-2);
+    --foreground: var(--text-primary);
+    --card: var(--glass-fallback);            /* shadcn "card" = surface, not a playing card */
+    --card-foreground: var(--text-primary);
+    --popover: var(--glass-fallback);
+    --popover-foreground: var(--text-primary);
+    --primary: var(--brand);
+    --primary-foreground: var(--text-on-brand);
+    --secondary: var(--glass-tint-hover);
+    --secondary-foreground: var(--text-primary);
+    --muted: var(--glass-tint-hover);
+    --muted-foreground: var(--text-secondary);
+    --accent: var(--glass-tint-pressed);      /* shadcn "accent" = subtle hover bg */
+    --accent-foreground: var(--text-primary);
+    --destructive: var(--loss-solid);
+    --border: var(--glass-border);
+    --input: var(--glass-border-strong);
+    --ring: var(--focus-ring);
+    --radius: var(--r-sm);
   }
 
   @media (min-width: 640px) {
@@ -170,7 +194,7 @@
     --text-secondary: rgba(17, 19, 22, 0.72);
     --text-disabled: rgba(17, 19, 22, 0.40);
 
-    --accent-fg: #0058b8;
+    --brand-fg: #0058b8;
     --win-fg: #116329;
     --loss-fg: #b3261e;
     --push-fg: #7a5600;
@@ -196,8 +220,8 @@
 
     --shadow-glass: 0 1px 1px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.14), 0 24px 64px rgba(0, 0, 0, 0.16);
 
-    --ring: #0058b8;
-    --ring-inner: #ffffff;
+    --focus-ring: #0058b8;
+    --focus-ring-inner: #ffffff;
   }
 
   /* ---- Reduced motion: short fades only, no travel ---------------------- */
@@ -279,9 +303,9 @@
   /* ---- Focus ring (applies to every focusable control) ------------------
      :is() (not :where) so it out-ranks component box-shadows on focus. */
   :is(button, [role="button"], a, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: var(--ring-width) solid var(--ring);
-    outline-offset: var(--ring-offset);
-    box-shadow: 0 0 0 var(--ring-offset) var(--ring-inner);
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: 0 0 0 var(--focus-ring-offset) var(--focus-ring-inner);
   }
 
   /* ---- Buttons ---------------------------------------------------------- */
@@ -309,9 +333,9 @@
   }
   .btn:active:not(:disabled, [aria-disabled="true"]) { transform: scale(var(--press-scale)); }
 
-  .btn-primary { background-color: var(--accent); color: var(--text-on-accent); box-shadow: var(--shadow-glass-sm); }
-  .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background-color: var(--accent-hover); }
-  .btn-primary:active:not(:disabled, [aria-disabled="true"]) { background-color: var(--accent-pressed); }
+  .btn-primary { background-color: var(--brand); color: var(--text-on-brand); box-shadow: var(--shadow-glass-sm); }
+  .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background-color: var(--brand-hover); }
+  .btn-primary:active:not(:disabled, [aria-disabled="true"]) { background-color: var(--brand-pressed); }
 
   /* Secondary = tinted glass WITHOUT its own blur (sits inside a glass dock). */
   .btn-secondary {
@@ -324,8 +348,8 @@
   /* Strategy-hint recommendation: accent outline + "Hint" dot, never colour alone
      (Kit adds visually-hidden "recommended" text / aria-describedby). */
   .btn[data-recommended="true"] {
-    border-color: var(--accent-fg);
-    box-shadow: inset 0 0 0 1px var(--accent-fg);
+    border-color: var(--brand-fg);
+    box-shadow: inset 0 0 0 1px var(--brand-fg);
   }
 
   .btn:disabled,
@@ -369,7 +393,13 @@
     flex: none;
   }
   .card > img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
-  .hand[data-compact="true"] { --card-w: var(--card-w-compact); }
+  /* Derived tokens must be re-declared where --card-w changes (var() resolves
+     where it is declared, not where it is used). */
+  .hand[data-compact="true"] {
+    --card-w: var(--card-w-compact);
+    --card-radius: calc(var(--card-w-compact) * 0.075);
+    --card-overlap: calc(var(--card-w-compact) * -0.62);
+  }
   .hand > .card + .card { margin-left: var(--card-overlap); }
 
   /* CSS-drawn fallback face (image failed / offline). Markup:
@@ -469,7 +499,7 @@
     position: absolute;
     inset: 0;
     transform-origin: left center;
-    background-color: var(--accent-fg);
+    background-color: var(--brand-fg);
     /* Kit sets transform: scaleX(progress) - animate transform, never width */
   }
 
@@ -501,7 +531,7 @@
       --text-secondary: var(--text-primary);
       --glass-border: var(--text-primary);
       --glass-border-strong: var(--text-primary);
-      --ring-width: 3px;
+      --focus-ring-width: 3px;
     }
     .glass {
       background-color: var(--glass-fallback);
