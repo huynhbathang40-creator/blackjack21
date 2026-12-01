@@ -267,7 +267,6 @@
 
   /* ---- Typography helpers ---------------------------------------------- */
   .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
-  .text-secondary { color: var(--text-secondary); }
   .label-caps {
     font-size: var(--fs-footnote);
     line-height: var(--lh-footnote);
@@ -277,8 +276,9 @@
     color: var(--text-secondary);
   }
 
-  /* ---- Focus ring (applies to every focusable control) ------------------ */
-  :where(button, [role="button"], a, input, select, textarea, summary, [tabindex]):focus-visible {
+  /* ---- Focus ring (applies to every focusable control) ------------------
+     :is() (not :where) so it out-ranks component box-shadows on focus. */
+  :is(button, [role="button"], a, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: var(--ring-width) solid var(--ring);
     outline-offset: var(--ring-offset);
     box-shadow: 0 0 0 var(--ring-offset) var(--ring-inner);
@@ -431,13 +431,12 @@
     font-weight: var(--fw-bold);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
+    /* solid body over a ring of 8 edge inserts on the outer 20% */
     background:
-      radial-gradient(circle, var(--_c) 0 54%, transparent 55%),
-      radial-gradient(circle, transparent 0 58%, var(--_c) 59% 100%),
-      repeating-conic-gradient(var(--_e) 0deg 15deg, var(--_c) 15deg 45deg);
+      radial-gradient(circle closest-side, var(--_c) 0 79%, transparent 80%),
+      repeating-conic-gradient(from 7.5deg, var(--_e) 0deg 15deg, var(--_c) 15deg 45deg);
     box-shadow:
       inset 0 0 0 2px rgba(0, 0, 0, 0.25),
-      inset 0 0 0 calc(var(--chip-size) * 0.2) transparent,
       var(--shadow-chip);
     transition: transform var(--dur-quick) var(--ease-emphasized);
   }
@@ -445,7 +444,7 @@
   .chip::after {
     content: "";
     position: absolute;
-    inset: 22%;
+    inset: 18%;
     border-radius: 50%;
     border: 1.5px dashed color-mix(in srgb, var(--_e) 70%, transparent);
     pointer-events: none;

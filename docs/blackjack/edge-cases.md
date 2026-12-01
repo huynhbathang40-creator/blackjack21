@@ -45,7 +45,7 @@ order) deal in this order: P1, Dup, P2, Dhole, then hits.
 28. Split aces: P: A,A → split → each hand gets exactly one card, then both stand. No hit, double or split buttons.
 29. Split aces, each receives a K → each hand is 21, **not blackjack**. Dealer 20 → +1 each (total +2, not +3).
 30. Split aces, one receives an A → A,A cannot be re-split (no RSA). It stays a soft 12 and stands.
-31. 21 after a split of non-aces (8 split, gets 8,3,T) → 21 pays 1:1. The hand still loses to nothing, because a dealer BJ was already peeked away.
+31. 21 after a split of non-aces (split 8s, one hand draws 3 then T → 8,3,T = 21) → pays 1:1 if it beats the dealer, pushes against a dealer 21 made from three or more cards. It never meets a dealer blackjack, because the peek already ruled that out.
 32. Re-split: 8,8 → 8,8 on hand 1 → split again → 3 hands → again → 4 hands. A 4th pair arriving with 4 hands already in play → split NOT offered. The hint falls back to hard 16 (no surrender after a split) → Hit vs T, Stand vs 6.
 33. DAS on: split 9,9 → hand 9,2 vs 6 → Double offered. DAS off → Double NOT offered and the hint plays hard 11 as Hit.
 34. K,Q is a pair (ten-values split by value). The hint says Stand. A manual split is allowed.
@@ -56,7 +56,7 @@ order) deal in this order: P1, Dup, P2, Dhole, then hits.
 37. P: T,6 / D: 9 → hint Surrender → net −0.5.
 38. P: T,5 / D: T → Surrender. P: T,5 / D: 9 → Hit (no surrender).
 39. P: 8,8 / D: T (S17) → hint Split, NOT surrender.
-40. P: T,6 then hits 0? Not possible: after any hit, Surrender disappears. P: 4,2,T (16, 3 cards) / D: T → hint Hit.
+40. Surrender disappears after any hit: P: 4,2,T (16 on 3 cards) / D: T → Surrender not offered, hint Hit.
 41. Surrender off in settings → T,6 vs T → hint Hit. T,5 vs T → Hit.
 42. P: A,5 (soft 16) / D: T → never surrender. Hint Hit.
 

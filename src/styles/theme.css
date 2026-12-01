@@ -1,0 +1,102 @@
+/* =============================================================================
+   Blackjack Strategy Lab: Tailwind CSS v4 theme mapping
+   Owner: Lumen (UI). Import AFTER tailwindcss and tokens.css.
+   `inline` makes utilities reference the runtime CSS variables, so the
+   light/dark switch (data-theme) and the accessibility media queries in
+   tokens.css flow through to every utility class.
+   Raw tokens use different names (--r-*, --font-system) to avoid circular
+   references with Tailwind's own --radius-* / --font-* namespaces.
+   ============================================================================= */
+
+@theme inline {
+  /* Colour: bg-accent, text-win-fg, border-glass, ring-ring ... */
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-pressed: var(--accent-pressed);
+  --color-accent-fg: var(--accent-fg);
+  --color-on-accent: var(--text-on-accent);
+
+  --color-win: var(--win-solid);
+  --color-win-fg: var(--win-fg);
+  --color-loss: var(--loss-solid);
+  --color-loss-fg: var(--loss-fg);
+  --color-push: var(--push-solid);
+  --color-push-fg: var(--push-fg);
+  --color-blackjack: var(--bj-solid);
+  --color-count-hot: var(--count-hot);
+  --color-count-cold: var(--count-cold);
+  --color-on-solid: var(--text-on-solid);
+
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-disabled: var(--text-disabled);
+
+  --color-felt: var(--felt-2);
+  --color-glass-border: var(--glass-border);
+  --color-glass-border-strong: var(--glass-border-strong);
+  --color-tint-hover: var(--glass-tint-hover);
+  --color-tint-pressed: var(--glass-tint-pressed);
+  --color-scrim: var(--scrim);
+  --color-ring: var(--ring);
+  --color-ring-inner: var(--ring-inner);
+
+  --color-series-a: var(--series-a);
+  --color-series-b: var(--series-b);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+
+  --color-card-red: var(--card-red);
+  --color-card-black: var(--card-black);
+  --color-card-face: var(--card-face);
+
+  /* Radius: rounded-glass-sm / -md / -lg, rounded-card */
+  --radius-glass-xs: var(--r-xs);
+  --radius-glass-sm: var(--r-sm);
+  --radius-glass-md: var(--r-md);
+  --radius-glass-lg: var(--r-lg);
+  --radius-card: var(--card-radius);
+
+  /* Font: font-sans (default), font-num */
+  --font-sans: var(--font-system);
+  --font-num: var(--font-mono-num);
+
+  /* Type scale: text-footnote, text-body, text-title1, text-display ... */
+  --text-caption: var(--fs-caption);
+  --text-caption--line-height: var(--lh-caption);
+  --text-footnote: var(--fs-footnote);
+  --text-footnote--line-height: var(--lh-footnote);
+  --text-subhead: var(--fs-subhead);
+  --text-subhead--line-height: var(--lh-subhead);
+  --text-body: var(--fs-body);
+  --text-body--line-height: var(--lh-body);
+  --text-title3: var(--fs-title3);
+  --text-title3--line-height: var(--lh-title3);
+  --text-title2: var(--fs-title2);
+  --text-title2--line-height: var(--lh-title2);
+  --text-title1: var(--fs-title1);
+  --text-title1--line-height: var(--lh-title1);
+  --text-display: var(--fs-display);
+  --text-display--line-height: var(--lh-display);
+
+  /* Shadow: shadow-panel, shadow-panel-sm, shadow-playing-card, shadow-playing-card-lift,
+     shadow-chip-drop. (Names differ from raw tokens to avoid var(--x): var(--x) cycles.) */
+  --shadow-panel: var(--shadow-glass);
+  --shadow-panel-sm: var(--shadow-glass-sm);
+  --shadow-playing-card: var(--shadow-card);
+  --shadow-playing-card-lift: var(--shadow-card-lift);
+  --shadow-chip-drop: var(--shadow-chip);
+
+  /* Easing: ease-std, ease-emph, ease-exit-fast */
+  --ease-std: var(--ease-standard);
+  --ease-emph: var(--ease-emphasized);
+  --ease-exit-fast: var(--ease-exit);
+}
+
+/* Durations are not a Tailwind v4 theme namespace; expose them as utilities. */
+@utility duration-instant { transition-duration: var(--dur-instant); }
+@utility duration-quick { transition-duration: var(--dur-quick); }
+@utility duration-base { transition-duration: var(--dur-base); }
+@utility duration-slow { transition-duration: var(--dur-slow); }
+
+/* Dark is default; enables `light:` variant for the optional light theme. */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
