@@ -8,12 +8,13 @@ Juniper can override.
 `src/styles/theme.css` (Tailwind v4 `@theme inline` mapping). This doc explains them; if
 the two ever disagree, the CSS wins and this doc gets fixed.
 
-Import order in the app's global stylesheet:
+Import order in the app's global stylesheet (`src/ui/styles/globals.css` per
+`docs/architecture/overview.md`; paths relative to it):
 
 ```css
 @import "tailwindcss";
-@import "./styles/tokens.css";
-@import "./styles/theme.css";
+@import "../../styles/tokens.css";
+@import "../../styles/theme.css";
 ```
 
 `theme.css` replaces `docs/ui/tailwind-tokens.md` for this project (Tailwind v4 is
@@ -185,7 +186,7 @@ CSS: `--dur-instant` 100ms, `--dur-quick` 180ms, `--dur-base` 280ms, `--dur-slow
 `--ease-emphasized` `cubic-bezier(.3,0,0,1.2)`, `--ease-exit` `cubic-bezier(.4,0,1,1)`,
 `--lift-y` -6px, `--press-scale` .97.
 
-Mirror for Motion (Kit puts this in one file, e.g. `src/ui/motion.ts`; location is Atlas's call):
+Mirror for Motion (in `src/ui/motion/` per `docs/architecture/overview.md`):
 
 ```ts
 export const dur = { instant: 0.1, quick: 0.18, base: 0.28, slow: 0.42, dealStagger: 0.1 };
