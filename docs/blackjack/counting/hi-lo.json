@@ -1,0 +1,39 @@
+{
+  "id": "hi-lo",
+  "name": "Hi-Lo",
+  "version": "1.0.0",
+  "source": "Tags: Harvey Dubner (1963), popularised by Stanford Wong, Professional Blackjack. Matches .claude/skills/card-counting/reference/systems.json. The bet spread is a draft default chosen for simulation, not a published optimum.",
+  "balanced": true,
+  "level": 1,
+  "initialRunningCount": 0,
+  "valueAliases": { "JACK": "10", "QUEEN": "10", "KING": "10", "ACE": "A" },
+  "tags": { "2": 1, "3": 1, "4": 1, "5": 1, "6": 1, "7": 0, "8": 0, "9": 0, "10": -1, "A": -1 },
+  "runningCount": {
+    "countWhen": "A card is seen face up. The dealer hole card counts when it is revealed, and it is always revealed at the end of the round.",
+    "resetOn": "Every shuffle (reset to initialRunningCount)."
+  },
+  "trueCount": {
+    "formula": "runningCount / decksRemaining",
+    "decksRemaining": "cardsRemainingInShoe / 52, where cardsRemainingInShoe excludes the discard tray and the cards on the table",
+    "decksRemainingRounding": "exact",
+    "decksRemainingRoundingOptions": ["exact", "nearestHalf"],
+    "minDecksRemaining": 0.5,
+    "rounding": "floor",
+    "roundingOptions": ["floor", "truncate", "round"],
+    "notes": "floor rounds toward negative infinity: +2.9 -> 2 and -0.4 -> -1. minDecksRemaining limits the divisor so the true count stays finite near the end of a shoe. True count is computed once, before the deal, to set the bet. For index plays (later) it is recomputed before each decision."
+  },
+  "betSpread": {
+    "decks": 6,
+    "unit": "initial bet units",
+    "basis": "true count before the deal, rounded with trueCount.rounding",
+    "ramp": [
+      { "minTrueCount": null, "maxTrueCount": 1, "units": 1 },
+      { "minTrueCount": 2, "maxTrueCount": 2, "units": 2 },
+      { "minTrueCount": 3, "maxTrueCount": 3, "units": 4 },
+      { "minTrueCount": 4, "maxTrueCount": 4, "units": 6 },
+      { "minTrueCount": 5, "maxTrueCount": null, "units": 8 }
+    ],
+    "notes": "null means no bound. The spread is 1-8 and bets change only between rounds. Under the floor rule a true count of 1.99 bets 1 unit."
+  },
+  "insurance": { "take": "trueCount >= 3", "note": "Illustrious 18 index. Not used in the draft. In the draft the counting player still declines insurance unless index plays are enabled." }
+}

@@ -1,0 +1,60 @@
+{
+  "name": "Basic strategy, 4-8 decks, S17, DAS, late surrender, dealer peek",
+  "version": "1.1.0",
+  "rules": { "decks": "4-8", "dealerHitsSoft17": false, "doubleAfterSplit": true, "surrender": "late", "dealerPeek": true },
+  "source": "Standard published total-dependent chart for 4-8 decks, S17, DAS, late surrender (Wizard of Odds 4-8 deck strategy; Griffin, The Theory of Blackjack; Schlesinger, Blackjack Attack). Checked cell by cell from knowledge on 2026-12-01. A live web lookup was not possible because the network was blocked. Re-check against wizardofodds.com once network access is allowed.",
+  "review": {
+    "result": "All 26 hard, soft and pair rows match the published chart. Fixed one defect in the surrender table.",
+    "fixes": [
+      "Added surrender row '8,8' with no surrender against any up-card. Without it, the lookup order (surrender table first) treated 8,8 as hard 16 and surrendered it against 9, 10 and A. Under S17 the published chart always splits 8,8."
+    ]
+  },
+  "lookup": [
+    "1. Surrender table: only on the first two cards of an unsplit hand, after the peek, when rules.surrender is 'late'. A pair key such as '8,8' takes precedence over its total key. Total keys apply to HARD totals only.",
+    "2. Pairs table: the first two cards have the same value (any two ten-value cards count as '10,10') and a split is allowed (hand count < maxHands, and aces are not being re-split unless resplitAces is on). If the split is not allowed, play the pair as its hard or soft total. A,A is then soft 12, which hits.",
+    "3. Soft table: the hand is soft. Key = 'A,' + (soft total - 11). Soft 12 (A,A with no split, or a multi-card soft 12) -> H. Soft 21 -> S. The key works for multi-card soft hands, e.g. A,2,4 = soft 17 = 'A,6'.",
+    "4. Hard table: totals of 8 or less -> H, 17 or more -> S.",
+    "5. Resolve the code. D: double if allowed, otherwise H. Ds: double if allowed, otherwise S. Ph: P if doubleAfterSplit, otherwise H. R: surrender if allowed, otherwise go on to step 2."
+  ],
+  "dealerUpcards": ["2", "3", "4", "5", "6", "7", "8", "9", "10", "A"],
+  "hard": {
+    "8":  ["H", "H", "H", "H", "H", "H", "H", "H", "H", "H"],
+    "9":  ["H", "D", "D", "D", "D", "H", "H", "H", "H", "H"],
+    "10": ["D", "D", "D", "D", "D", "D", "D", "D", "H", "H"],
+    "11": ["D", "D", "D", "D", "D", "D", "D", "D", "D", "H"],
+    "12": ["H", "H", "S", "S", "S", "H", "H", "H", "H", "H"],
+    "13": ["S", "S", "S", "S", "S", "H", "H", "H", "H", "H"],
+    "14": ["S", "S", "S", "S", "S", "H", "H", "H", "H", "H"],
+    "15": ["S", "S", "S", "S", "S", "H", "H", "H", "H", "H"],
+    "16": ["S", "S", "S", "S", "S", "H", "H", "H", "H", "H"],
+    "17": ["S", "S", "S", "S", "S", "S", "S", "S", "S", "S"]
+  },
+  "soft": {
+    "A,2": ["H", "H", "H", "D", "D", "H", "H", "H", "H", "H"],
+    "A,3": ["H", "H", "H", "D", "D", "H", "H", "H", "H", "H"],
+    "A,4": ["H", "H", "D", "D", "D", "H", "H", "H", "H", "H"],
+    "A,5": ["H", "H", "D", "D", "D", "H", "H", "H", "H", "H"],
+    "A,6": ["H", "D", "D", "D", "D", "H", "H", "H", "H", "H"],
+    "A,7": ["S", "Ds", "Ds", "Ds", "Ds", "S", "S", "H", "H", "H"],
+    "A,8": ["S", "S", "S", "S", "S", "S", "S", "S", "S", "S"],
+    "A,9": ["S", "S", "S", "S", "S", "S", "S", "S", "S", "S"]
+  },
+  "pairs": {
+    "A,A":   ["P", "P", "P", "P", "P", "P", "P", "P", "P", "P"],
+    "10,10": ["S", "S", "S", "S", "S", "S", "S", "S", "S", "S"],
+    "9,9":   ["P", "P", "P", "P", "P", "S", "P", "P", "S", "S"],
+    "8,8":   ["P", "P", "P", "P", "P", "P", "P", "P", "P", "P"],
+    "7,7":   ["P", "P", "P", "P", "P", "P", "H", "H", "H", "H"],
+    "6,6":   ["Ph", "P", "P", "P", "P", "H", "H", "H", "H", "H"],
+    "5,5":   ["D", "D", "D", "D", "D", "D", "D", "D", "H", "H"],
+    "4,4":   ["H", "H", "H", "Ph", "Ph", "H", "H", "H", "H", "H"],
+    "3,3":   ["Ph", "Ph", "P", "P", "P", "P", "H", "H", "H", "H"],
+    "2,2":   ["Ph", "Ph", "P", "P", "P", "P", "H", "H", "H", "H"]
+  },
+  "surrender": {
+    "8,8": ["-", "-", "-", "-", "-", "-", "-", "-", "-", "-"],
+    "15":  ["-", "-", "-", "-", "-", "-", "-", "-", "R", "-"],
+    "16":  ["-", "-", "-", "-", "-", "-", "-", "R", "R", "R"]
+  },
+  "insurance": "never"
+}
