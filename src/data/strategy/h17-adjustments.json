@@ -1,0 +1,30 @@
+{
+  "name": "H17 overrides for basic-multideck-s17-das.json (4-8 decks, DAS, late surrender, peek)",
+  "version": "1.0.0",
+  "appliesTo": "basic-multideck-s17-das.json",
+  "when": { "dealerHitsSoft17": true },
+  "source": "Standard published 4-8 deck H17 DAS late-surrender chart (Wizard of Odds 4-8 deck strategy; Schlesinger, Blackjack Attack), compared with the S17 chart. Checked from knowledge on 2026-12-01 because the network was blocked.",
+  "merge": "Copy the base chart. For each table below, REPLACE the whole row under that key with the row given here, or ADD the row if the key is missing. Every row is complete (10 entries, up-card order 2..10,A), so the merge is a plain key overwrite. Lookup order and code resolution are the same as in the base file.",
+  "changedCells": [
+    "hard 11 vs A: H -> D",
+    "soft A,7 vs 2: S -> Ds",
+    "soft A,8 vs 6: S -> Ds",
+    "surrender 15 vs A: - -> R (if surrender is not allowed: hit)",
+    "surrender 17 vs A: new -> R (if surrender is not allowed: stand)",
+    "surrender 8,8 vs A: - -> R (if surrender is not allowed: split)"
+  ],
+  "dealerUpcards": ["2", "3", "4", "5", "6", "7", "8", "9", "10", "A"],
+  "hard": {
+    "11": ["D", "D", "D", "D", "D", "D", "D", "D", "D", "D"]
+  },
+  "soft": {
+    "A,7": ["Ds", "Ds", "Ds", "Ds", "Ds", "S", "S", "H", "H", "H"],
+    "A,8": ["S", "S", "S", "S", "Ds", "S", "S", "S", "S", "S"]
+  },
+  "pairs": {},
+  "surrender": {
+    "8,8": ["-", "-", "-", "-", "-", "-", "-", "-", "-", "R"],
+    "15":  ["-", "-", "-", "-", "-", "-", "-", "-", "R", "R"],
+    "17":  ["-", "-", "-", "-", "-", "-", "-", "-", "-", "R"]
+  }
+}
