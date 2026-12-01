@@ -1,0 +1,530 @@
+/* =============================================================================
+   Blackjack Strategy Lab: design tokens + glass material utilities
+   Owner: Lumen (UI). Spec: docs/ui/design-system.md
+   Import AFTER tailwindcss and BEFORE theme.css:
+     @import "tailwindcss";
+     @import "./styles/tokens.css";
+     @import "./styles/theme.css";
+   Tokens live in @layer base, classes in @layer components, so Tailwind
+   utilities on the same element still win.
+   Dark felt is the default. Light is opt-in: <html data-theme="light">.
+   Kit resolves a "System" setting in JS by setting data-theme.
+   ============================================================================= */
+
+@layer base {
+  :root {
+    color-scheme: dark;
+
+    /* ---- Table (felt) ---------------------------------------------------- */
+    --felt-1: #0f5132;           /* centre */
+    --felt-2: #08301e;           /* mid */
+    --felt-3: #03140c;           /* rim */
+    --felt-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --felt-noise-opacity: 0.18;
+    --table-bg: radial-gradient(120% 90% at 50% 18%, var(--felt-1) 0%, var(--felt-2) 62%, var(--felt-3) 100%);
+
+    /* ---- Text ------------------------------------------------------------ */
+    --text-primary: rgba(255, 255, 255, 0.96);
+    --text-secondary: rgba(255, 255, 255, 0.74);
+    --text-disabled: rgba(255, 255, 255, 0.40);  /* decorative only, never sole info */
+    --text-on-solid: #111316;                    /* text on win/loss/push/hot pills, light chip */
+    --text-on-accent: #ffffff;
+
+    /* ---- Brand + semantic colour ---------------------------------------- */
+    /* *-fg: coloured TEXT/icons on glass-regular/thick (>= 4.5:1 checked)
+       *-solid: pill/badge FILLS carrying --text-on-solid (>= 5.4:1) */
+    --accent: #0066d6;          /* solid fill behind white text (5.4:1) */
+    --accent-hover: #0071e3;    /* 4.7:1 with white */
+    --accent-pressed: #0058b8;
+    --accent-fg: #64b5ff;       /* links, selected state, hint outline on dark glass */
+
+    --win-solid: #30d158;   --win-fg: #30d158;
+    --loss-solid: #ff453a;  --loss-fg: #ff6961;
+    --push-solid: #ffd60a;  --push-fg: #ffd60a;
+    --bj-solid: #ffd60a;    /* blackjack badge = push gold + star icon + "Blackjack" label */
+    --count-hot: #ff9f0a;   /* ring + label "Hot" when true count >= +2 */
+    --count-cold: #64d2ff;  /* ring + label "Cold" when true count <= -2 (optional) */
+
+    /* Chart series (Simulate) */
+    --series-a: #64b5ff;
+    --series-b: #d08cff;
+    --chart-grid: rgba(255, 255, 255, 0.14);
+    --chart-axis: rgba(255, 255, 255, 0.74);
+    --chart-zero: rgba(255, 255, 255, 0.60);
+
+    /* ---- Glass material -------------------------------------------------- */
+    /* Dark glass is a smoked tint (not white) so white text stays AA over felt. */
+    --glass-thin-bg: rgba(14, 30, 24, 0.40);
+    --glass-regular-bg: rgba(12, 26, 21, 0.55);
+    --glass-thick-bg: rgba(10, 22, 18, 0.78);
+    --glass-fallback: rgba(14, 26, 21, 0.96);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-border-strong: rgba(255, 255, 255, 0.24);
+    --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 42%);
+    --glass-edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --glass-tint-hover: rgba(255, 255, 255, 0.06);
+    --glass-tint-pressed: rgba(255, 255, 255, 0.10);
+    --scrim: rgba(2, 10, 7, 0.55);           /* behind sheets; NOT blurred */
+
+    --blur-thin: 16px;
+    --blur-regular: 24px;
+    --blur-thick: 40px;
+    --saturate: 170%;
+
+    /* ---- Shape ----------------------------------------------------------- */
+    --r-xs: 6px;      /* small tags, progress tracks */
+    --r-sm: 12px;     /* buttons, inputs, pills (non-round) */
+    --r-md: 18px;     /* HUD panels, result cards */
+    --r-lg: 28px;     /* sheets, large panels */
+    --r-pill: 999px;
+
+    /* ---- Depth ----------------------------------------------------------- */
+    --shadow-glass: 0 1px 1px rgba(0, 0, 0, 0.10), 0 8px 24px rgba(0, 0, 0, 0.22), 0 24px 64px rgba(0, 0, 0, 0.26);
+    --shadow-glass-sm: 0 1px 1px rgba(0, 0, 0, 0.10), 0 4px 12px rgba(0, 0, 0, 0.20);
+    --shadow-card: 0 1px 1px rgba(0, 0, 0, 0.20), 0 4px 10px rgba(0, 0, 0, 0.28), 0 12px 24px rgba(0, 0, 0, 0.22);
+    --shadow-card-lift: 0 2px 2px rgba(0, 0, 0, 0.20), 0 10px 22px rgba(0, 0, 0, 0.32), 0 22px 40px rgba(0, 0, 0, 0.24);
+    --shadow-chip: 0 1px 0 rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.35);
+
+    /* ---- Focus ring (two-tone: >= 3:1 on any backdrop) ------------------- */
+    --ring: #7cc4ff;
+    --ring-inner: #04140d;
+    --ring-width: 2px;
+    --ring-offset: 2px;
+
+    /* ---- Typography ------------------------------------------------------ */
+    --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono-num: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+    --fs-caption: 0.75rem;   --lh-caption: 1rem;       /* 12/16 chart ticks only */
+    --fs-footnote: 0.8125rem; --lh-footnote: 1.125rem; /* 13/18 disclaimer, labels */
+    --fs-subhead: 0.9375rem; --lh-subhead: 1.25rem;    /* 15/20 secondary */
+    --fs-body: 1.0625rem;    --lh-body: 1.375rem;      /* 17/22 default */
+    --fs-title3: 1.25rem;    --lh-title3: 1.5rem;      /* 20/24 panel titles */
+    --fs-title2: 1.375rem;   --lh-title2: 1.75rem;     /* 22/28 hand totals desktop */
+    --fs-title1: 1.75rem;    --lh-title1: 2.125rem;    /* 28/34 bankroll, section heads */
+    --fs-display: 2.5rem;    --lh-display: 2.75rem;    /* 40/44 edge % result */
+    --fw-regular: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+    --fw-bold: 700;
+    --tracking-tight: -0.02em;
+    --tracking-caps: 0.06em;
+
+    /* ---- Spacing (4px grid; matches Tailwind's default spacing unit) ----- */
+    --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+    --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+    --space-12: 48px; --space-16: 64px;
+    --tap-min: 44px;
+
+    /* ---- Cards (deckofcardsapi PNG is 226 x 314) ------------------------- */
+    --card-ratio: 226 / 314;
+    --card-w: 64px;                                   /* mobile (390px viewport) */
+    --card-w-compact: 48px;                           /* mobile, 3-4 split hands */
+    --card-radius: calc(var(--card-w) * 0.075);
+    --card-overlap: calc(var(--card-w) * -0.62);      /* 38% of each card visible */
+    --card-red: #c62828;    /* 5.6:1 on white (fallback face) */
+    --card-black: #111316;
+    --card-face: #fbfbf8;
+    --card-back-1: #12345e;
+    --card-back-2: #0b2342;
+
+    /* ---- Chips ----------------------------------------------------------- */
+    --chip-size: 56px;
+    --chip-1: #eeeeea;   --chip-1-edge: #2a5dab;  --chip-1-text: #111316;
+    --chip-5: #c62828;   --chip-5-edge: #ffffff;  --chip-5-text: #ffffff;
+    --chip-25: #1e7d45;  --chip-25-edge: #ffffff; --chip-25-text: #ffffff;
+    --chip-100: #1c1c1e; --chip-100-edge: #e0b84b; --chip-100-text: #ffffff;
+
+    /* ---- Motion (mirror in src/ui/motion.ts) ----------------------------- */
+    --dur-instant: 100ms;
+    --dur-quick: 180ms;
+    --dur-base: 280ms;
+    --dur-slow: 420ms;
+    --dur-deal-stagger: 100ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-emphasized: cubic-bezier(0.3, 0, 0, 1.2);
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    --lift-y: -6px;          /* hover/selected card or chip lift */
+    --press-scale: 0.97;
+  }
+
+  @media (min-width: 640px) {
+    :root { --card-w: 88px; --card-w-compact: 72px; --chip-size: 60px; }
+  }
+  @media (min-width: 1024px) {
+    :root { --card-w: 104px; --card-w-compact: 88px; --chip-size: 64px; }
+  }
+  @media (max-width: 639px) {
+    :root { --blur-regular: 20px; --blur-thick: 32px; } /* cheaper on phones */
+  }
+
+  /* ---- Light appearance (optional for draft) ---------------------------- */
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --felt-1: #1b7a4f;
+    --felt-2: #0f5132;
+    --felt-3: #08301e;
+    --felt-noise-opacity: 0.12;
+
+    --text-primary: #111316;
+    --text-secondary: rgba(17, 19, 22, 0.72);
+    --text-disabled: rgba(17, 19, 22, 0.40);
+
+    --accent-fg: #0058b8;
+    --win-fg: #116329;
+    --loss-fg: #b3261e;
+    --push-fg: #7a5600;
+    --count-hot: #ff9f0a;   /* used as ring/fill only; label text uses --text-on-solid */
+
+    --series-a: #0058b8;
+    --series-b: #7b2fb3;
+    --chart-grid: rgba(17, 19, 22, 0.14);
+    --chart-axis: rgba(17, 19, 22, 0.72);
+    --chart-zero: rgba(17, 19, 22, 0.60);
+
+    --glass-thin-bg: rgba(250, 252, 251, 0.55);
+    --glass-regular-bg: rgba(250, 252, 251, 0.70);
+    --glass-thick-bg: rgba(250, 252, 251, 0.84);
+    --glass-fallback: rgba(245, 247, 246, 0.97);
+    --glass-border: rgba(255, 255, 255, 0.60);
+    --glass-border-strong: rgba(17, 19, 22, 0.18);
+    --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 42%);
+    --glass-edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.80);
+    --glass-tint-hover: rgba(17, 19, 22, 0.05);
+    --glass-tint-pressed: rgba(17, 19, 22, 0.09);
+    --scrim: rgba(3, 20, 12, 0.40);
+
+    --shadow-glass: 0 1px 1px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.14), 0 24px 64px rgba(0, 0, 0, 0.16);
+
+    --ring: #0058b8;
+    --ring-inner: #ffffff;
+  }
+
+  /* ---- Reduced motion: short fades only, no travel ---------------------- */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --dur-quick: 120ms;
+      --dur-base: 150ms;
+      --dur-slow: 150ms;
+      --dur-deal-stagger: 0ms;
+      --ease-emphasized: var(--ease-standard);
+      --lift-y: 0px;
+      --press-scale: 1;
+    }
+  }
+
+  html { font-family: var(--font-system); -webkit-font-smoothing: antialiased; }
+  body { color: var(--text-primary); font-size: var(--fs-body); line-height: var(--lh-body); }
+}
+
+@layer components {
+  /* ---- Felt table surface ---------------------------------------------- */
+  .felt {
+    position: relative;
+    isolation: isolate;
+    min-height: 100dvh;
+    background: var(--table-bg);
+    background-color: var(--felt-2);
+  }
+  .felt::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--felt-noise);
+    opacity: var(--felt-noise-opacity);
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  /* ---- Glass material --------------------------------------------------- */
+  /* Usage: class="glass glass-regular" (level class sets fill + blur). */
+  .glass {
+    --_glass-bg: var(--glass-regular-bg);
+    --_glass-blur: var(--blur-regular);
+    position: relative;
+    color: var(--text-primary);
+    background-color: var(--_glass-bg);
+    background-image: var(--glass-sheen);
+    -webkit-backdrop-filter: blur(var(--_glass-blur)) saturate(var(--saturate));
+    backdrop-filter: blur(var(--_glass-blur)) saturate(var(--saturate));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--r-md);
+    box-shadow: var(--glass-edge-light), var(--shadow-glass);
+  }
+  .glass-thin    { --_glass-bg: var(--glass-thin-bg);    --_glass-blur: var(--blur-thin); }
+  .glass-regular { --_glass-bg: var(--glass-regular-bg); --_glass-blur: var(--blur-regular); }
+  .glass-thick   { --_glass-bg: var(--glass-thick-bg);   --_glass-blur: var(--blur-thick); border-radius: var(--r-lg); }
+  .glass-thin.glass { box-shadow: var(--glass-edge-light), var(--shadow-glass-sm); }
+
+  /* Non-blurred tinted surface for nested elements inside a glass panel
+     (keeps the 2-layer blur budget). */
+  .surface-inset {
+    background-color: var(--glass-tint-hover);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--r-sm);
+  }
+
+  /* ---- Typography helpers ---------------------------------------------- */
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+  .text-secondary { color: var(--text-secondary); }
+  .label-caps {
+    font-size: var(--fs-footnote);
+    line-height: var(--lh-footnote);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  /* ---- Focus ring (applies to every focusable control) ------------------ */
+  :where(button, [role="button"], a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: var(--ring-width) solid var(--ring);
+    outline-offset: var(--ring-offset);
+    box-shadow: 0 0 0 var(--ring-offset) var(--ring-inner);
+  }
+
+  /* ---- Buttons ---------------------------------------------------------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    min-width: var(--tap-min);
+    padding: 0 var(--space-4);
+    border-radius: var(--r-sm);
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--dur-quick) var(--ease-standard),
+      transform var(--dur-instant) var(--ease-standard),
+      opacity var(--dur-quick) var(--ease-standard);
+  }
+  .btn:active:not(:disabled, [aria-disabled="true"]) { transform: scale(var(--press-scale)); }
+
+  .btn-primary { background-color: var(--accent); color: var(--text-on-accent); box-shadow: var(--shadow-glass-sm); }
+  .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background-color: var(--accent-hover); }
+  .btn-primary:active:not(:disabled, [aria-disabled="true"]) { background-color: var(--accent-pressed); }
+
+  /* Secondary = tinted glass WITHOUT its own blur (sits inside a glass dock). */
+  .btn-secondary {
+    background-color: var(--glass-tint-hover);
+    border-color: var(--glass-border-strong);
+    color: var(--text-primary);
+  }
+  .btn-secondary:hover:not(:disabled, [aria-disabled="true"]) { background-color: var(--glass-tint-pressed); }
+
+  /* Strategy-hint recommendation: accent outline + "Hint" dot, never colour alone
+     (Kit adds visually-hidden "recommended" text / aria-describedby). */
+  .btn[data-recommended="true"] {
+    border-color: var(--accent-fg);
+    box-shadow: inset 0 0 0 1px var(--accent-fg);
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    background-color: transparent;
+    border-color: var(--glass-border);
+    border-style: dashed;
+    color: var(--text-disabled);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* ---- Outcome / status pills (solid fill + dark text + icon + label) --- */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 28px;
+    padding: 0 var(--space-3);
+    border-radius: var(--r-pill);
+    font-size: var(--fs-footnote);
+    font-weight: var(--fw-bold);
+    line-height: 1;
+    color: var(--text-on-solid);
+    box-shadow: var(--shadow-glass-sm);
+  }
+  .pill-win  { background-color: var(--win-solid); }
+  .pill-loss { background-color: var(--loss-solid); }
+  .pill-push { background-color: var(--push-solid); }
+  .pill-bj   { background-color: var(--bj-solid); }
+  .pill-hot  { background-color: var(--count-hot); }
+  .pill-cold { background-color: var(--count-cold); }
+
+  /* ---- Playing card ------------------------------------------------------ */
+  .card {
+    position: relative;
+    width: var(--card-w);
+    aspect-ratio: var(--card-ratio);
+    border-radius: var(--card-radius);
+    box-shadow: var(--shadow-card);
+    flex: none;
+  }
+  .card > img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+  .hand[data-compact="true"] { --card-w: var(--card-w-compact); }
+  .hand > .card + .card { margin-left: var(--card-overlap); }
+
+  /* CSS-drawn fallback face (image failed / offline). Markup:
+     <div class="card card-fallback" data-suit="red|black" role="img" aria-label="10 of spades">
+       <span class="cf-corner">10<br>&#9824;</span>
+       <span class="cf-pip" aria-hidden="true">&#9824;</span>
+       <span class="cf-corner cf-corner-br">10<br>&#9824;</span>
+     </div> */
+  .card-fallback {
+    background: var(--card-face);
+    border: 1px solid rgba(17, 19, 22, 0.18);
+    color: var(--card-black);
+    font-family: var(--font-system);
+    overflow: hidden;
+  }
+  .card-fallback[data-suit="red"] { color: var(--card-red); }
+  .cf-corner {
+    position: absolute;
+    top: 6%;
+    left: 8%;
+    font-size: calc(var(--card-w) * 0.2);
+    font-weight: var(--fw-bold);
+    line-height: 1;
+    text-align: center;
+    letter-spacing: -0.04em;
+  }
+  .cf-corner-br { top: auto; left: auto; bottom: 6%; right: 8%; transform: rotate(180deg); }
+  .cf-pip {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: calc(var(--card-w) * 0.5);
+    line-height: 1;
+  }
+  /* CSS-drawn back (used if back.png fails). */
+  .card-back-fallback {
+    background:
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.10) 0 2px, transparent 2px 8px),
+      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.10) 0 2px, transparent 2px 8px),
+      linear-gradient(160deg, var(--card-back-1), var(--card-back-2));
+    border: calc(var(--card-w) * 0.05) solid var(--card-face);
+  }
+
+  /* ---- Chips ------------------------------------------------------------- */
+  /* <button class="chip" data-value="25" aria-label="Add 25 units"><span>25</span></button> */
+  .chip {
+    --_c: var(--chip-1); --_e: var(--chip-1-edge); --_t: var(--chip-1-text);
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--chip-size);
+    height: var(--chip-size);
+    border-radius: 50%;
+    border: 0;
+    color: var(--_t);
+    font: inherit;
+    font-size: calc(var(--chip-size) * 0.28);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    background:
+      radial-gradient(circle, var(--_c) 0 54%, transparent 55%),
+      radial-gradient(circle, transparent 0 58%, var(--_c) 59% 100%),
+      repeating-conic-gradient(var(--_e) 0deg 15deg, var(--_c) 15deg 45deg);
+    box-shadow:
+      inset 0 0 0 2px rgba(0, 0, 0, 0.25),
+      inset 0 0 0 calc(var(--chip-size) * 0.2) transparent,
+      var(--shadow-chip);
+    transition: transform var(--dur-quick) var(--ease-emphasized);
+  }
+  /* inner printed ring */
+  .chip::after {
+    content: "";
+    position: absolute;
+    inset: 22%;
+    border-radius: 50%;
+    border: 1.5px dashed color-mix(in srgb, var(--_e) 70%, transparent);
+    pointer-events: none;
+  }
+  .chip[data-value="5"]   { --_c: var(--chip-5);   --_e: var(--chip-5-edge);   --_t: var(--chip-5-text); }
+  .chip[data-value="25"]  { --_c: var(--chip-25);  --_e: var(--chip-25-edge);  --_t: var(--chip-25-text); }
+  .chip[data-value="100"] { --_c: var(--chip-100); --_e: var(--chip-100-edge); --_t: var(--chip-100-text); }
+  .chip:hover:not(:disabled) { transform: translateY(var(--lift-y)); }
+  .chip:active:not(:disabled) { transform: scale(var(--press-scale)); }
+  .chip:disabled { opacity: 0.4; cursor: not-allowed; }
+  .chip:focus-visible { border-radius: 50%; }
+
+  /* ---- Progress (shoe penetration, simulation) -------------------------- */
+  .track {
+    position: relative;
+    height: 6px;
+    border-radius: var(--r-xs);
+    background-color: var(--glass-tint-pressed);
+    overflow: hidden;
+  }
+  .track > .fill {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    background-color: var(--accent-fg);
+    /* Kit sets transform: scaleX(progress) - animate transform, never width */
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  /* =======================================================================
+     Fallbacks (must stay after the rules above)
+     ======================================================================= */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background-color: var(--glass-fallback); }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background-color: var(--glass-fallback);
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .felt::before { display: none; }
+    :root { --scrim: rgba(2, 10, 7, 0.80); }
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --text-secondary: var(--text-primary);
+      --glass-border: var(--text-primary);
+      --glass-border-strong: var(--text-primary);
+      --ring-width: 3px;
+    }
+    .glass {
+      background-color: var(--glass-fallback);
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-color: var(--text-primary);
+    }
+    .btn-secondary, .surface-inset { border-color: var(--text-primary); }
+    .btn:disabled, .btn[aria-disabled="true"] { color: var(--text-secondary); }
+    .felt::before { display: none; }
+  }
+
+  @media (forced-colors: active) {
+    .glass, .btn, .pill, .chip, .card-fallback { border: 1px solid CanvasText; forced-color-adjust: auto; }
+    .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .btn[data-recommended="true"] { outline: 2px solid Highlight; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .chip { transition: background-color var(--dur-quick) linear, opacity var(--dur-quick) linear; }
+    .chip:hover:not(:disabled), .chip:active:not(:disabled),
+    .btn:active:not(:disabled, [aria-disabled="true"]) { transform: none; }
+  }
+}
