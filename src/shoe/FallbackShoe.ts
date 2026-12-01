@@ -7,7 +7,11 @@ export interface FallbackShoeOptions {
   readonly primary: Promise<Shoe>;
   readonly fallback: () => Shoe;
   readonly onFallback: (reason: ShoeError) => void;
+  /** Swap to the fallback if the primary is not ready within this time (US-10: ~5 s). 0 = no deadline. */
+  readonly readyTimeoutMs?: number;
 }
+
+export const DEFAULT_READY_TIMEOUT_MS = 5000;
 
 function toShoeError(e: unknown): ShoeError {
   return e instanceof ShoeError ? e : new ShoeError("network", e instanceof Error ? e.message : String(e), e);
@@ -32,12 +36,25 @@ export class FallbackShoe implements Shoe {
     this.totalCards = opts.decks * 52;
     this.fallbackFactory = opts.fallback;
     this.onFallback = opts.onFallback;
-    this.ready = opts.primary.then(
+    const settled = opts.primary.then(
       (shoe) => {
         if (!this.swapped) this.delegate = shoe;
       },
       (e: unknown) => this.swap(toShoeError(e)),
     );
+    const limit = opts.readyTimeoutMs ?? DEFAULT_READY_TIMEOUT_MS;
+    if (limit > 0) {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const deadline = new Promise<void>((resolve) => {
+        timer = setTimeout(() => {
+          this.swap(new ShoeError("timeout", `Card server not ready after ${limit} ms`));
+          resolve();
+        }, limit);
+      });
+      this.ready = Promise.race([settled.finally(() => clearTimeout(timer)), deadline]);
+    } else {
+      this.ready = settled;
+    }
   }
 
   get source(): ShoeSource {

@@ -10,8 +10,16 @@ export interface ApiClientOptions {
   readonly maxRetries?: number;
   readonly backoffMs?: readonly number[];
   readonly timeoutMs?: number;
+  /** Total time budget per call across attempts (US-10: fall back within ~5 s). */
+  readonly budgetMs?: number;
   readonly sleep?: (ms: number) => Promise<void>;
+  readonly now?: () => number;
 }
+
+/** US-10 / Ace's ruling: 1 retry, 4 s timeout per request, fallback within ~5 s. */
+export const API_DEFAULTS = { maxRetries: 1, backoffMs: [300], timeoutMs: 4000, budgetMs: 5000 } as const;
+/** A retry is skipped when less than this is left of the budget. */
+const MIN_ATTEMPT_MS = 500;
 
 export interface DeckResponse {
   readonly deckId: string;
@@ -43,15 +51,19 @@ export class ApiClient {
   private readonly maxRetries: number;
   private readonly backoffMs: readonly number[];
   private readonly timeoutMs: number;
+  private readonly budgetMs: number;
   private readonly sleep: (ms: number) => Promise<void>;
+  private readonly now: () => number;
 
   constructor(opts: ApiClientOptions = {}) {
     this.baseUrl = (opts.baseUrl ?? DEFAULT_API_BASE).replace(/\/+$/, "");
     this.fetchImpl = opts.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
-    this.maxRetries = opts.maxRetries ?? 2;
-    this.backoffMs = opts.backoffMs ?? [300, 900];
-    this.timeoutMs = opts.timeoutMs ?? 8000;
+    this.maxRetries = opts.maxRetries ?? API_DEFAULTS.maxRetries;
+    this.backoffMs = opts.backoffMs ?? API_DEFAULTS.backoffMs;
+    this.timeoutMs = opts.timeoutMs ?? API_DEFAULTS.timeoutMs;
+    this.budgetMs = opts.budgetMs ?? API_DEFAULTS.budgetMs;
     this.sleep = opts.sleep ?? defaultSleep;
+    this.now = opts.now ?? (() => Date.now());
   }
 
   newShuffledDeck(decks: number): Promise<DeckResponse> {
@@ -96,10 +108,16 @@ export class ApiClient {
 
   private async get(path: string, opts: { allowFailure?: boolean } = {}): Promise<unknown> {
     let lastError: ShoeError | null = null;
+    const start = this.now();
     for (let attempt = 0; attempt <= this.maxRetries; attempt++) {
-      if (attempt > 0) await this.sleep(this.backoffMs[attempt - 1] ?? this.backoffMs.at(-1) ?? 0);
+      if (attempt > 0) {
+        const wait = this.backoffMs[attempt - 1] ?? this.backoffMs.at(-1) ?? 0;
+        if (this.budgetMs - (this.now() - start) - wait < MIN_ATTEMPT_MS) break;
+        await this.sleep(wait);
+      }
+      const left = this.budgetMs - (this.now() - start);
       try {
-        return await this.once(path, opts.allowFailure ?? false);
+        return await this.once(path, opts.allowFailure ?? false, Math.max(1, Math.min(this.timeoutMs, left)));
       } catch (e) {
         const err = e instanceof ShoeError ? e : new ShoeError("network", String(e), e);
         const retryable = err.kind === "network" || err.kind === "timeout";
@@ -110,14 +128,14 @@ export class ApiClient {
     throw lastError ?? new ShoeError("network", "Request failed");
   }
 
-  private async once(path: string, allowFailure: boolean): Promise<unknown> {
+  private async once(path: string, allowFailure: boolean, timeoutMs: number): Promise<unknown> {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     let res: Response;
     try {
       res = await this.fetchImpl(`${this.baseUrl}${path}`, { signal: controller.signal });
     } catch (e) {
-      if (controller.signal.aborted) throw new ShoeError("timeout", `Request timed out after ${this.timeoutMs} ms`, e);
+      if (controller.signal.aborted) throw new ShoeError("timeout", `Request timed out after ${timeoutMs} ms`, e);
       throw new ShoeError("network", "Network error", e);
     } finally {
       clearTimeout(timer);

@@ -78,6 +78,10 @@ export interface SimulationResult {
     readonly double: number;
     readonly split: number;
     readonly insuranceTaken: number;
+    /** Per round, by the round's net units (> 0, = 0, < 0). Additive to interfaces §9 (Ace ruling 7). */
+    readonly roundWin: number;
+    readonly roundPush: number;
+    readonly roundLoss: number;
   };
   readonly byTrueCount: readonly TrueCountBucket[] | null;
   readonly bankrollPaths: {

@@ -68,9 +68,13 @@ describe("ApiShoe.create", () => {
 });
 
 describe("ApiShoe.draw", () => {
-  async function shoeWith(route: (url: string) => Response, extra: { sleep?: (ms: number) => Promise<void> } = {}) {
+  async function shoeWith(
+    route: (url: string) => Response,
+    extra: { sleep?: (ms: number) => Promise<void> } = {},
+    more: { now?: () => number } = {},
+  ) {
     const f = fakeFetch((url) => (url.includes("/new/shuffle/") ? jsonResponse(newShoe(6)) : route(url)));
-    const shoe = await ApiShoe.create({ decks: 6, fetchImpl: f.fetch, storage: null, sleep: extra.sleep ?? noSleep });
+    const shoe = await ApiShoe.create({ decks: 6, fetchImpl: f.fetch, storage: null, sleep: extra.sleep ?? noSleep, ...more });
     return { shoe, f };
   }
 
@@ -127,14 +131,26 @@ describe("ApiShoe.draw", () => {
     expect(shoe.generation).toBe(1);
   });
 
-  it("network error: at most 2 retries with 300/900 ms backoff, then ShoeError('network')", async () => {
+  it("network error: at most 1 retry with 300 ms backoff, then ShoeError('network')", async () => {
     const rec = sleepRecorder();
     const { shoe, f } = await shoeWith(() => {
       throw new TypeError("Failed to fetch");
     }, rec);
     await expect(shoe.draw(2)).rejects.toMatchObject({ name: "ShoeError", kind: "network" });
-    expect(f.calls.filter((u) => u.includes("/draw/"))).toHaveLength(3);
-    expect(rec.waits).toEqual([300, 900]);
+    expect(f.calls.filter((u) => u.includes("/draw/"))).toHaveLength(2);
+    expect(rec.waits).toEqual([300]);
+  });
+
+  it("skips the retry when the 5 s call budget is nearly spent", async () => {
+    let t = 0;
+    const rec = sleepRecorder();
+    const { shoe, f } = await shoeWith(() => {
+      t += 4600; // the first attempt took 4.6 s before failing
+      throw new TypeError("Failed to fetch");
+    }, rec, { now: () => t });
+    await expect(shoe.draw(2)).rejects.toMatchObject({ kind: "network" });
+    expect(f.calls.filter((u) => u.includes("/draw/"))).toHaveLength(1);
+    expect(rec.waits).toEqual([]);
   });
 
   it("recovers when a retry succeeds", async () => {
@@ -149,7 +165,7 @@ describe("ApiShoe.draw", () => {
   it("HTTP 5xx is retried like a network error", async () => {
     const { shoe, f } = await shoeWith(() => new Response("oops", { status: 503 }));
     await expect(shoe.draw(2)).rejects.toMatchObject({ kind: "network" });
-    expect(f.calls.filter((u) => u.includes("/draw/"))).toHaveLength(3);
+    expect(f.calls.filter((u) => u.includes("/draw/"))).toHaveLength(2);
   });
 
   it("times out a hanging request with AbortController", async () => {

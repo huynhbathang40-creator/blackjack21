@@ -77,6 +77,12 @@ describe("createRun", () => {
     expect(r.rates.playerBlackjack).toBeLessThan(0.056);
     expect(r.rates.win + r.rates.loss + r.rates.push + r.rates.surrender).toBeCloseTo(1, 10);
     expect(r.rates.insuranceTaken).toBe(0);
+    // Per-round rates (Ace ruling 7): partition the rounds; references ≈ 43% / 8.5% / 48%.
+    expect(r.rates.roundWin + r.rates.roundPush + r.rates.roundLoss).toBeCloseTo(1, 10);
+    expect(r.rates.roundWin).toBeGreaterThan(0.4);
+    expect(r.rates.roundWin).toBeLessThan(0.46);
+    expect(r.rates.roundPush).toBeGreaterThan(0.07);
+    expect(r.rates.roundPush).toBeLessThan(0.11);
     expect(r.byTrueCount).toBeNull();
     expect(r.edge).toBeCloseTo(r.net / r.totalInitialBet, 12);
   });

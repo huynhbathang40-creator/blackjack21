@@ -62,10 +62,10 @@ describe("createShoe", () => {
     expect(shoe.source).toBe("local");
     expect(onFallback).toHaveBeenCalledTimes(1);
     expect(onFallback.mock.calls[0]![0]).toBeInstanceOf(ShoeError);
-    expect(f.calls).toHaveLength(3); // 1 attempt + 2 retries
+    expect(f.calls).toHaveLength(2); // 1 attempt + 1 retry (US-10)
     await shoe.draw(4);
     await shoe.shuffle();
-    expect(f.calls).toHaveLength(3); // never flaps back to the API
+    expect(f.calls).toHaveLength(2); // never flaps back to the API
     expect(cards).toEqual(new LocalShoe({ decks: 6, seed: 7 }).drawSync(4));
   });
 });
@@ -114,5 +114,24 @@ describe("FallbackShoe", () => {
     const bad = { decks: 6, totalCards: 312, source: "api" as const, generation: 0, remaining: () => 312, draw: () => Promise.reject(new RangeError("bug")), shuffle: () => Promise.resolve() };
     const shoe = new FallbackShoe({ decks: 6, primary: Promise.resolve(bad), fallback: () => new LocalShoe({ decks: 6, seed: 1 }), onFallback: () => {} });
     await expect(shoe.draw(1)).rejects.toBeInstanceOf(RangeError);
+  });
+
+  it("falls back when the primary is not ready by the deadline (US-10: within ~5 s)", async () => {
+    vi.useFakeTimers();
+    try {
+      const onFallback = vi.fn();
+      const never = new Promise<never>(() => {});
+      const shoe = new FallbackShoe({ decks: 6, primary: never, fallback: () => new LocalShoe({ decks: 6, seed: 9 }), onFallback, readyTimeoutMs: 5000 });
+      const drawn = shoe.draw(4);
+      await vi.advanceTimersByTimeAsync(4999);
+      expect(onFallback).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      await expect(drawn).resolves.toHaveLength(4);
+      expect(shoe.source).toBe("local");
+      expect(onFallback).toHaveBeenCalledTimes(1);
+      expect(onFallback.mock.calls[0]![0]).toMatchObject({ kind: "timeout" });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

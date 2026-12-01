@@ -78,6 +78,7 @@ export function createRun(arm: SimArm): Run {
   let net = 0;
   let wins = 0, losses = 0, pushes = 0, busts = 0, surrenders = 0;
   let playerBj = 0, dealerBj = 0, doubles = 0, splits = 0, insured = 0;
+  let roundWins = 0, roundPushes = 0, roundLosses = 0;
   let midRoundReshuffles = 0;
   let forceShuffle = false;
   const buckets = new Map<number, BucketAcc>();
@@ -120,6 +121,9 @@ export function createRun(arm: SimArm): Run {
     totalWagered += result.totalWagered;
     net += result.net;
     perRound.add(result.net);
+    if (result.net > 0) roundWins++;
+    else if (result.net < 0) roundLosses++;
+    else roundPushes++;
     for (const h of result.hands) {
       switch (h.outcome) {
         case "win":
@@ -259,6 +263,9 @@ export function createRun(arm: SimArm): Run {
           double: doubles / roundsDen,
           split: splits / roundsDen,
           insuranceTaken: insured / roundsDen,
+          roundWin: roundWins / roundsDen,
+          roundPush: roundPushes / roundsDen,
+          roundLoss: roundLosses / roundsDen,
         },
         byTrueCount,
         bankrollPaths: { startBankroll: config.bankroll, pointEvery, paths, mean },
