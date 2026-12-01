@@ -1,5 +1,5 @@
 import type { Card } from "../../engine";
-import { createShoe, FallbackShoe, type Shoe, type ShoeError, type ShoeMode, type ShoeSource } from "../../shoe";
+import { createShoe, FallbackShoe, prepareRound, roundNeedsFullShuffle, type Shoe, type ShoeError, type ShoeMode, type ShoeSource } from "../../shoe";
 
 export interface ShoeInfo {
   readonly decks: number;
@@ -20,7 +20,7 @@ export interface ShoeManagerOptions {
   /** Fixed seed from the URL (deterministic), or null for a fresh crypto seed per local shoe. */
   readonly seed: number | null;
   readonly randomSeed: () => number;
-  readonly onFallback: (reason: ShoeError) => void;
+  readonly onFallback?: (reason: ShoeError) => void;
 }
 
 /**
@@ -35,9 +35,11 @@ export class ShoeManager {
   private snapshot: ShoeInfo;
   private readonly listeners = new Set<() => void>();
   private readonly opts: ShoeManagerOptions;
+  private fallbackHandler: (reason: ShoeError) => void;
 
   constructor(opts: ShoeManagerOptions) {
     this.opts = opts;
+    this.fallbackHandler = opts.onFallback ?? (() => {});
     this.shoe = this.build(opts.decks);
     this.snapshot = this.compute();
   }
@@ -50,7 +52,7 @@ export class ShoeManager {
       seed: this.opts.seed ?? this.opts.randomSeed(),
       onFallback: (reason) => {
         this.fellBack = true;
-        this.opts.onFallback(reason);
+        this.fallbackHandler(reason);
         this.emit();
       },
     });
@@ -95,10 +97,35 @@ export class ShoeManager {
     return cards;
   }
 
-  /** Full reshuffle between rounds; a different deck count (or `fresh`) builds a new shoe. */
-  async reshuffle(decks: number, fresh: boolean): Promise<void> {
+  setOnFallback(handler: (reason: ShoeError) => void): void {
+    this.fallbackHandler = handler;
+  }
+
+  /**
+   * Between-rounds check (shared core helper, BUG-001): a new shoe is needed for a deck change or
+   * "New shoe"; otherwise reshuffle at the cut card or after an emergency mid-round reshuffle.
+   */
+  needsShuffle(decks: number, fresh: boolean, penetration: number): boolean {
+    return fresh || decks !== this.shoe.decks || roundNeedsFullShuffle(this.shoe, penetration);
+  }
+
+  /** Runs the between-rounds step: rebuild or reshuffle as needed, then mark the round start. */
+  async prepareRound(decks: number, fresh: boolean, penetration: number): Promise<void> {
     if (fresh || decks !== this.shoe.decks) {
       // generation must keep increasing across shoes so the count resets.
+      const before = this.shoe.generation;
+      this.shoe = this.build(decks);
+      this.genOffset += before + 1;
+      this.shoe.markRoundStart?.();
+    } else {
+      await prepareRound(this.shoe, penetration);
+    }
+    this.emit();
+  }
+
+  /** Full reshuffle now (between rounds), e.g. "New shoe" in Settings. */
+  async reshuffle(decks: number, fresh: boolean): Promise<void> {
+    if (fresh || decks !== this.shoe.decks) {
       const before = this.shoe.generation;
       this.shoe = this.build(decks);
       this.genOffset += before + 1;

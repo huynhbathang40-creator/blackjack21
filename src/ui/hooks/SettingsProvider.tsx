@@ -1,16 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { DEFAULT_RULES, normalizeRules, type RulesConfig } from "../../engine";
 import { anyJson, loadJson, saveJson, STORAGE_KEYS } from "../../lib/storage";
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from "./settingsModel";
-
-interface SettingsApi {
-  readonly settings: Settings;
-  update(patch: Partial<Omit<Settings, "rules">>): void;
-  setRules(patch: Partial<RulesConfig>): void;
-  restoreDefaultRules(): void;
-}
-
-const SettingsContext = createContext<SettingsApi | null>(null);
+import { SettingsContext } from "./useSettings";
 
 function loadSettings(): Settings {
   return parseSettings(loadJson(STORAGE_KEYS.settings, anyJson, DEFAULT_SETTINGS));
@@ -54,8 +46,3 @@ export function SettingsProvider({ children }: { readonly children: ReactNode })
   return <SettingsContext.Provider value={api}>{children}</SettingsContext.Provider>;
 }
 
-export function useSettings(): SettingsApi {
-  const ctx = useContext(SettingsContext);
-  if (!ctx) throw new Error("useSettings must be used inside <SettingsProvider>");
-  return ctx;
-}

@@ -1,12 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-
-export type LiveChannel = "game" | "sim";
-
-interface AnnouncerApi {
-  announce(message: string, channel?: LiveChannel): void;
-}
-
-const AnnouncerContext = createContext<AnnouncerApi | null>(null);
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AnnouncerContext, type LiveChannel } from "./useAnnouncer";
 
 /**
  * One polite live region per channel (Juniper: one for the game, one for simulate). Messages
@@ -51,8 +44,3 @@ export function AnnouncerProvider({ children }: { readonly children: ReactNode }
   );
 }
 
-export function useAnnouncer(): AnnouncerApi {
-  const ctx = useContext(AnnouncerContext);
-  if (!ctx) throw new Error("useAnnouncer must be used inside <AnnouncerProvider>");
-  return ctx;
-}

@@ -37,6 +37,7 @@ describe("validateSimConfig", () => {
     ["insurance index without counting", { ...ok, insurance: "index" as const }],
     ["unbuilt play policy", { ...ok, play: "mimicDealer" as const }],
     ["bad seed", { ...ok, seed: -1 }],
+    ["resplit aces (BUG-003, not built)", { ...ok, rules: { ...DEFAULT_RULES, resplitAces: true } }],
   ])("rejects %s", (_n, c) => {
     expect(validateSimConfig(c)).not.toBeNull();
     expect(() => createRun({ id: "x", label: "x", config: c })).toThrow();

@@ -54,3 +54,13 @@ describe("cut card (edge cases 58-59)", () => {
     expect(cutCardPosition(100, 0.7)).toBe(70);
   });
 });
+
+describe("resplitAces (BUG-003: not built in the draft)", () => {
+  it("normalizeRules forces resplitAces off", () => {
+    expect(normalizeRules({ resplitAces: true }).resplitAces).toBe(false);
+  });
+  it("validateRules rejects resplitAces: true", () => {
+    expect(validateRules({ resplitAces: true })).toContain("resplitAces is not supported in this draft");
+    expect(validateRules({ resplitAces: false })).toEqual([]);
+  });
+});

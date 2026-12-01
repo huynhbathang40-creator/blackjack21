@@ -1,7 +1,7 @@
 import { createCounter } from "../counting/counter";
 import { HI_LO } from "../counting/systems";
 import type { Counter } from "../counting/types";
-import { needsReshuffle } from "../engine/cutCard";
+import { prepareRoundSync } from "../shoe/prepareRound";
 import { roundReducer } from "../engine/reducer";
 import { initialRoundState, type RoundState } from "../engine/types";
 import { LocalShoe } from "../shoe/LocalShoe";
@@ -32,6 +32,7 @@ export function validateSimConfig(c: SimConfig): string | null {
     return `penetration must be ${SIM_LIMITS.penetration.min}–${SIM_LIMITS.penetration.max}`;
   }
   if (!Number.isInteger(c.seed) || c.seed < 0 || c.seed > 0xffffffff) return "seed must be an unsigned 32-bit integer";
+  if (rules.resplitAces) return "Re-splitting aces is not supported in this draft";
   if (c.play !== "basic") return `Play policy "${c.play}" is not available in this draft`;
   if (c.betRamp) {
     if (c.counting === null) return "A bet ramp needs a counting system";
@@ -80,7 +81,6 @@ export function createRun(arm: SimArm): Run {
   let playerBj = 0, dealerBj = 0, doubles = 0, splits = 0, insured = 0;
   let roundWins = 0, roundPushes = 0, roundLosses = 0;
   let midRoundReshuffles = 0;
-  let forceShuffle = false;
   const buckets = new Map<number, BucketAcc>();
 
   // Bankroll path segments
@@ -96,12 +96,8 @@ export function createRun(arm: SimArm): Run {
   let elapsed = 0;
 
   function playOne(): void {
-    if (forceShuffle || needsReshuffle(shoe.remaining(), shoe.totalCards, rules.penetration)) {
-      shoe.shuffleSync();
-      counter?.reset(rules.decks);
-      forceShuffle = false;
-    }
-    shoe.markRoundStart();
+    // Shared with the Play table (BUG-001): cut card OR last round's emergency reshuffle.
+    prepareRoundSync(shoe, rules.penetration, () => counter?.reset(rules.decks));
     const rc = counter ? counter.runningCount : 0;
     const tc = counter ? counter.trueCount(shoe.remaining(), rounding) : 0;
     const bet = policy.bet({ runningCount: rc, trueCount: tc });
@@ -110,10 +106,7 @@ export function createRun(arm: SimArm): Run {
     state = playRoundSync(state, shoe, policy, counter, rounding);
     const result = state.result!;
 
-    if (shoe.midRoundReshuffle) {
-      midRoundReshuffles++;
-      forceShuffle = true; // full reshuffle before the next round
-    }
+    if (shoe.midRoundReshuffle) midRoundReshuffles++; // prepareRoundSync reshuffles fully next round
 
     rounds++;
     hands += result.hands.length;

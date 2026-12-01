@@ -17,6 +17,12 @@ export interface Shoe {
    * emergency mid-round reshuffle can leave the cards on the table out of the new shoe (rules-spec §5).
    */
   markRoundStart?(): void;
+  /**
+   * Optional (LocalShoe; FallbackShoe forwards it): true when the current round needed an emergency
+   * reshuffle that left the table cards out, so the shoe must be fully reshuffled before the next
+   * round (rules-spec §5). ApiShoe's emergency reshuffle is already a full /shuffle/.
+   */
+  readonly midRoundReshuffle?: boolean;
 }
 
 export interface SyncShoe {

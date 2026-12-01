@@ -22,13 +22,14 @@ export function BankrollPanel({
   readonly prefs: MotionPrefs;
   readonly className?: string;
 }) {
-  const [showDelta, setShowDelta] = useState<number | null>(null);
+  // The delta shows for 1.5 s after each round (MI-07); hiddenKey records rounds whose delta has expired.
+  const [hiddenKey, setHiddenKey] = useState<number | null>(null);
   useEffect(() => {
     if (delta === null) return;
-    setShowDelta(delta);
-    const t = setTimeout(() => setShowDelta(null), TIMING.deltaShow);
+    const t = setTimeout(() => setHiddenKey(deltaKey), TIMING.deltaShow);
     return () => clearTimeout(t);
   }, [delta, deltaKey]);
+  const showDelta = delta !== null && hiddenKey !== deltaKey ? delta : null;
 
   const tick = prefs.instant || prefs.reduced ? 0 : (TIMING.bankrollTick * prefs.k) / 1000;
   return (

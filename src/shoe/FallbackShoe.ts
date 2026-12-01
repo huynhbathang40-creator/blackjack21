@@ -79,6 +79,10 @@ export class FallbackShoe implements Shoe {
     return this.delegate?.remaining() ?? this.totalCards;
   }
 
+  get midRoundReshuffle(): boolean {
+    return this.delegate?.midRoundReshuffle ?? false;
+  }
+
   markRoundStart(): void {
     this.delegate?.markRoundStart?.();
   }

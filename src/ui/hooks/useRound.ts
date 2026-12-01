@@ -28,6 +28,7 @@ import { rulesEqual } from "./settingsModel";
 import { useAnnouncer } from "./useAnnouncer";
 import { useMotionPrefs } from "./useMotionPrefs";
 import { useSettings } from "./useSettings";
+import { useLatest } from "./useLatest";
 import { useShoe } from "./useShoe";
 
 export const OFFLINE_COPY = "Card server unavailable. Playing with a built-in shoe; everything else works the same.";
@@ -65,9 +66,12 @@ export function useRound(opts: { readonly paused: boolean }) {
   const betHistory = useRef<number[]>([]);
   const [betNote, setBetNote] = useState<string | null>(null);
   const [stats, setStats] = useState<SessionStats>(saved.stats);
-  const [book, setBook] = useState<CountBook>(() => freshBook(state));
+  const [book, setBookState] = useState<CountBook>(() => freshBook(state));
   const bookRef = useRef(book);
-  bookRef.current = book;
+  const setBook = useCallback((b: CountBook) => {
+    bookRef.current = b;
+    setBookState(b);
+  }, []);
 
   const [hint, setHint] = useState<Hint | null>(null);
   const [coach, setCoach] = useState<Coach | null>(null);
@@ -85,12 +89,11 @@ export function useRound(opts: { readonly paused: boolean }) {
   const inFlight = useRef(false);
   const dealBusy = useRef(false);
   const skipDealer = useRef(false);
-  const pausedRef = useRef(opts.paused);
-  pausedRef.current = opts.paused;
-  const prefsRef = useRef(prefs);
-  prefsRef.current = prefs;
-  const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  const pausedRef = useLatest(opts.paused);
+  const prefsRef = useLatest(prefs);
+  const settingsRef = useLatest(settings);
+  const betDraftRef = useLatest(betDraft);
+  const statsRef = useLatest(stats);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const later = useCallback((ms: number, fn: () => void) => {
     timers.current.push(setTimeout(fn, ms));
@@ -167,13 +170,9 @@ export function useRound(opts: { readonly paused: boolean }) {
         if (next.phase === "roundOver") persist(next.bankroll, betDraftRef.current, statsRef.current);
       }
     },
-    [announce, later, manager, persist],
+    [announce, later, manager, persist, prefsRef, settingsRef, betDraftRef, statsRef, setBook],
   );
 
-  const betDraftRef = useRef(betDraft);
-  betDraftRef.current = betDraft;
-  const statsRef = useRef(stats);
-  statsRef.current = stats;
 
   const dispatch = useCallback(
     (event: GameEvent): RoundState => {
@@ -224,14 +223,15 @@ export function useRound(opts: { readonly paused: boolean }) {
         const now = ref.current;
         if (now.pendingDraw !== pd || now.roundNumber !== roundAtStart) return; // stale
         if (manager.generation() !== genBefore && pd.target !== "initial") {
-          const reset = midRoundReset(before);
-          bookRef.current = reset;
-          setBook(reset);
-          announce("The shoe ran out mid-round, so a new shoe was shuffled. Count reset to zero.");
+          const source = manager.current.source;
+          setBook(midRoundReset(before, source));
+          announce(
+            source === "local"
+              ? "The shoe ran out mid-round, so the discards were shuffled. The count restarts from the cards on the table."
+              : "The shoe ran out mid-round, so a new shoe was shuffled. Count reset to zero.",
+          );
         } else if (manager.generation() !== genBefore) {
-          const reset = { ...freshBook(before), committedRound: -1 };
-          bookRef.current = reset;
-          setBook(reset);
+          setBook({ ...freshBook(before), committedRound: -1 });
         }
         dispatch({ type: "CARDS_DRAWN", cards });
         setError(null);
@@ -247,7 +247,7 @@ export function useRound(opts: { readonly paused: boolean }) {
         setError(e instanceof Error ? e.message : String(e));
       }
     })();
-  }, [state.pendingDraw, state.roundNumber, retryTick, dispatch, manager, announce]);
+  }, [state.pendingDraw, state.roundNumber, retryTick, dispatch, manager, announce, prefsRef, pausedRef, setBook]);
 
   // Dealer turn is skippable with any key/click (jumps to the final state).
   useEffect(() => {
@@ -290,22 +290,21 @@ export function useRound(opts: { readonly paused: boolean }) {
   );
 
   // ---- Commands ---------------------------------------------------------------------------
+  /** Shows the reshuffle (MI-11) while `work` runs; the count resets to 0. */
   const doReshuffle = useCallback(
-    async (decks: number, fresh: boolean) => {
+    async (work: () => Promise<void>) => {
       setReshuffling(true);
       announce("Shuffling a new shoe. Count reset to zero.");
       const p = prefsRef.current;
       const minShow = p.instant ? 0 : p.reduced ? TIMING.reshuffleMin : Math.max(TIMING.reshuffleMinFast, TIMING.reshuffleMin * p.k);
-      await Promise.all([manager.reshuffle(decks, fresh), sleep(minShow)]);
-      const b = freshBook(ref.current);
-      bookRef.current = b;
-      setBook(b);
+      await Promise.all([work(), sleep(minShow)]);
+      setBook(freshBook(ref.current));
       setCutCardReached(false);
       setReshuffling(false);
       setNewShoeLabel(true);
       later(TIMING.newShoeLabel, () => setNewShoeLabel(false));
     },
-    [announce, later, manager],
+    [announce, later, prefsRef, setBook],
   );
 
   const deal = useCallback(async () => {
@@ -322,23 +321,24 @@ export function useRound(opts: { readonly paused: boolean }) {
     try {
       if (ref.current.phase === "roundOver") dispatch({ type: "NEXT_ROUND" });
       const rules = settingsRef.current.rules;
-      const sh = manager.current;
-      const fresh = pendingNewShoe.current || rules.decks !== sh.decks;
-      if (fresh || needsReshuffle(sh.remaining(), sh.totalCards, rules.penetration)) {
-        pendingNewShoe.current = false;
-        await doReshuffle(rules.decks, fresh);
+      const fresh = pendingNewShoe.current;
+      pendingNewShoe.current = false;
+      // Shared between-rounds helper (BUG-001): cut card, emergency reshuffle last round, deck change.
+      if (manager.needsShuffle(rules.decks, fresh, rules.penetration)) {
+        await doReshuffle(() => manager.prepareRound(rules.decks, fresh, rules.penetration));
+      } else {
+        await manager.prepareRound(rules.decks, false, rules.penetration); // marks the round start
       }
       if (!rulesEqual(ref.current.rules, rules)) dispatch({ type: "SET_RULES", rules });
       const bankroll = ref.current.bankroll ?? Infinity;
       const bet = Math.max(1, Math.min(betDraftRef.current, bankroll, MAX_BET));
       dispatch({ type: "PLACE_BET", amount: bet });
-      manager.markRoundStart();
       dispatch({ type: "DEAL" });
       if (!settingsRef.current.firstRunDone) update({ firstRunDone: true });
     } finally {
       dealBusy.current = false;
     }
-  }, [busy, dispatch, doReshuffle, flash, manager, update]);
+  }, [busy, dispatch, doReshuffle, flash, manager, update, betDraftRef, settingsRef]);
 
   const act = useCallback(
     (action: PlayAction) => {
@@ -363,7 +363,7 @@ export function useRound(opts: { readonly paused: boolean }) {
       }
       dispatch({ type: action });
     },
-    [announce, busy, dispatch, flash, later],
+    [announce, busy, dispatch, flash, later, betDraftRef, settingsRef],
   );
 
   const insurance = useCallback(
@@ -386,7 +386,7 @@ export function useRound(opts: { readonly paused: boolean }) {
       }
       dispatch({ type: a });
     },
-    [announce, busy, dispatch, flash, later],
+    [announce, busy, dispatch, flash, later, betDraftRef, settingsRef],
   );
 
   const betLocked = state.phase !== "betting" && state.phase !== "roundOver";
@@ -403,7 +403,7 @@ export function useRound(opts: { readonly paused: boolean }) {
       setBetNote(null);
       setBetDraft((b) => b + value);
     },
-    [bankrollNow, betLocked, flash],
+    [bankrollNow, betLocked, flash, betDraftRef],
   );
 
   const removeChip = useCallback(() => {
@@ -430,17 +430,17 @@ export function useRound(opts: { readonly paused: boolean }) {
     persist(START_BANKROLL, betDraftRef.current < 1 ? 10 : betDraftRef.current, EMPTY_STATS);
     announce(`Bankroll reset to ${formatUnits(START_BANKROLL)}.`);
     return true;
-  }, [announce, dispatch, persist]);
+  }, [announce, dispatch, persist, betDraftRef]);
 
   const newShoe = useCallback(() => {
     const s = ref.current;
     if ((s.phase === "betting" || s.phase === "roundOver") && !dealBusy.current) {
-      void doReshuffle(settingsRef.current.rules.decks, true);
+      void doReshuffle(() => manager.reshuffle(settingsRef.current.rules.decks, true));
     } else {
       pendingNewShoe.current = true;
       announce("A new shoe will be shuffled after this round.");
     }
-  }, [announce, doReshuffle]);
+  }, [announce, doReshuffle, manager, settingsRef]);
 
   const readCount = useCallback(() => {
     const rem = manager.current.remaining();

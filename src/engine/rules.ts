@@ -43,6 +43,7 @@ function clampInt(v: number, min: number, max: number, fallback: number): number
 /**
  * Fills defaults and clamps ranges. Invalid enum values fall back to the default.
  * If !dealerPeek, forces surrender "none" (no early surrender in v1).
+ * Forces resplitAces false (BUG-003: not built in the draft).
  */
 export function normalizeRules(input: Partial<RulesConfig>): RulesConfig {
   const r = { ...DEFAULT_RULES, ...input };
@@ -59,7 +60,8 @@ export function normalizeRules(input: Partial<RulesConfig>): RulesConfig {
     doubleAllowed: ["any2", "9-11", "10-11"].includes(r.doubleAllowed) ? r.doubleAllowed : "any2",
     doubleAfterSplit: Boolean(r.doubleAfterSplit),
     maxHands: clampInt(r.maxHands, RULE_LIMITS.maxHands.min, RULE_LIMITS.maxHands.max, DEFAULT_RULES.maxHands),
-    resplitAces: Boolean(r.resplitAces),
+    resplitAces: false, // BUG-003: re-splitting aces is not built in the draft; always off
+
     hitSplitAces: Boolean(r.hitSplitAces),
     surrender: dealerPeek && r.surrender === "late" ? "late" : "none",
     insurance: Boolean(r.insurance),
@@ -86,6 +88,9 @@ export function validateRules(input: Partial<RulesConfig>): string[] {
   }
   if (input.doubleAllowed !== undefined && !["any2", "9-11", "10-11"].includes(input.doubleAllowed)) {
     errors.push('doubleAllowed must be "any2", "9-11" or "10-11"');
+  }
+  if (input.resplitAces === true) {
+    errors.push("resplitAces is not supported in this draft");
   }
   if (input.surrender !== undefined && input.surrender !== "none" && input.surrender !== "late") {
     errors.push('surrender must be "none" or "late"');

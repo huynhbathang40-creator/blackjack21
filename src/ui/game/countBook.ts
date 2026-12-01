@@ -30,9 +30,14 @@ export function commitRound(book: CountBook, state: RoundState): CountBook {
   return { committed: displayRunningCount(book, state), committedRound: state.roundNumber, adjust: 0 };
 }
 
-/** New shoe mid-round: count restarts at 0 and ignores the cards already on the table. */
-export function midRoundReset(stateBeforeNewCards: RoundState): CountBook {
-  return { committed: 0, committedRound: -1, adjust: -tableCount(stateBeforeNewCards) };
+/**
+ * Emergency mid-round reshuffle (BUG-002, Ace's ruling):
+ * - local shoe: the table cards stay out of the new shoe, so the count restarts from the tags of
+ *   the cards on the table (rules-spec §5, same as the simulator);
+ * - API shoe: /shuffle/ puts every card back, so the count restarts at 0 without the table cards.
+ */
+export function midRoundReset(stateBeforeNewCards: RoundState, source: "api" | "local"): CountBook {
+  return { committed: 0, committedRound: -1, adjust: source === "local" ? 0 : -tableCount(stateBeforeNewCards) };
 }
 
 /** Decks left for display, to the nearest half deck (min 0.5). */
