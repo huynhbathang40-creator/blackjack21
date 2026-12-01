@@ -37,6 +37,11 @@ export function saveJson(key: string, value: unknown): void {
   }
 }
 
+/** Accept-anything guard for loadJson when the caller validates/repairs the value itself. */
+export function anyJson(_v: unknown): _v is unknown {
+  return true;
+}
+
 export function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { DEFAULT_RULES, normalizeRules, type RulesConfig } from "../../engine";
-import { loadJson, saveJson, STORAGE_KEYS } from "../../lib/storage";
+import { anyJson, loadJson, saveJson, STORAGE_KEYS } from "../../lib/storage";
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from "./settingsModel";
 
 interface SettingsApi {
@@ -13,7 +13,7 @@ interface SettingsApi {
 const SettingsContext = createContext<SettingsApi | null>(null);
 
 function loadSettings(): Settings {
-  return parseSettings(loadJson(STORAGE_KEYS.settings, (v): v is unknown => true, DEFAULT_SETTINGS));
+  return parseSettings(loadJson(STORAGE_KEYS.settings, anyJson, DEFAULT_SETTINGS));
 }
 
 function useSystemLight(): boolean {

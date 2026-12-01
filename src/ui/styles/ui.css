@@ -1,0 +1,192 @@
+/* App-level additions on top of Lumen's tokens.css (src/styles/). Kit, 2026-12-01.
+   Only things tokens.css does not cover: keyboard-press visual, aria-disabled chips,
+   card flip faces, key caps, skeletons, sheet/toast keyframes. All values are tokens. */
+
+@layer components {
+  /* Keyboard shortcut shows the same pressed state as a click (MI-04). */
+  .btn[data-pressed="true"]:not([aria-disabled="true"]) {
+    transform: scale(var(--press-scale));
+    background-color: var(--glass-tint-pressed);
+  }
+  .btn-primary[data-pressed="true"]:not([aria-disabled="true"]) { background-color: var(--brand-pressed); }
+
+  .chip[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+  .chip[aria-disabled="true"]:hover, .chip[aria-disabled="true"]:active { transform: none; }
+
+  .keycap {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.25rem;
+    border-radius: var(--r-xs);
+    border: 1px solid var(--glass-border-strong);
+    font-size: var(--fs-caption);
+    line-height: 1;
+    font-weight: var(--fw-semibold);
+    color: var(--text-secondary);
+  }
+
+  /* Playing card: two faces for the hole-card flip. */
+  .card-3d { perspective: 1000px; }
+  .card-inner { position: absolute; inset: 0; transform-style: preserve-3d; border-radius: inherit; }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+  }
+  .card-face-back { transform: rotateY(180deg); }
+  .card-face > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card-slot {
+    width: var(--card-w);
+    aspect-ratio: var(--card-ratio);
+    border-radius: var(--card-radius);
+    border: 1.5px dashed var(--glass-border-strong);
+    background-color: var(--glass-tint-hover);
+    flex: none;
+  }
+  .hand > .card + .card-slot { margin-left: var(--card-overlap); }
+  .skeleton-pulse { animation: bsl-pulse 1.2s ease-in-out infinite; }
+
+  .hand-wrap {
+    border-radius: var(--r-md);
+    padding: var(--space-2);
+    transition: box-shadow var(--dur-quick) var(--ease-standard), opacity var(--dur-quick) var(--ease-standard);
+  }
+  .hand-wrap[data-active="true"] { box-shadow: 0 0 0 2px var(--brand-fg); }
+  .hand-wrap[data-active="true"] .card { box-shadow: var(--shadow-card-lift); }
+  .hand-wrap[data-done="true"] { opacity: 0.8; }
+  .hand-wrap[data-surrendered="true"] .hand { filter: grayscale(0.8); opacity: 0.7; }
+
+  .felt-print {
+    font-size: var(--fs-footnote);
+    line-height: var(--lh-footnote);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+  :root[data-theme="light"] .felt-print,
+  :root[data-theme="light"] .on-felt { color: rgba(255, 255, 255, 0.86); }
+  :root[data-theme="light"] .on-felt-strong { color: #ffffff; }
+
+  /* Reason tooltip bubble for aria-disabled controls. */
+  .reason-tip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    translate: -50% 4px;
+    width: max-content;
+    max-width: 16rem;
+    padding: 6px 10px;
+    border-radius: var(--r-sm);
+    background-color: var(--glass-fallback);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: var(--shadow-glass-sm);
+    color: var(--text-primary);
+    font-size: var(--fs-footnote);
+    line-height: var(--lh-footnote);
+    font-weight: var(--fw-medium);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-quick) var(--ease-standard), translate var(--dur-quick) var(--ease-standard);
+    z-index: 30;
+  }
+  .has-tip:hover > .reason-tip,
+  .has-tip:focus-within > .reason-tip { opacity: 1; translate: -50% 0; }
+  @media (hover: none) { .has-tip:hover > .reason-tip { opacity: 0; } }
+
+  /* Sheet + dialog motion (Radix sets data-state; it waits for animationend). */
+  .sheet-overlay[data-state="open"] { animation: bsl-fade-in var(--dur-quick) var(--ease-standard); }
+  .sheet-overlay[data-state="closed"] { animation: bsl-fade-out var(--dur-quick) var(--ease-exit); }
+  .sheet-content[data-state="open"] { animation: bsl-rise-in var(--dur-base) var(--ease-standard); }
+  .sheet-content[data-state="closed"] { animation: bsl-fade-out var(--dur-quick) var(--ease-exit); }
+
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 44px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .range::-webkit-slider-runnable-track { height: 6px; border-radius: var(--r-xs); background: var(--glass-tint-pressed); }
+  .range::-moz-range-track { height: 6px; border-radius: var(--r-xs); background: var(--glass-tint-pressed); }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px; height: 24px; margin-top: -9px; border-radius: 50%;
+    background: var(--brand); border: 2px solid #fff; box-shadow: var(--shadow-glass-sm);
+  }
+  .range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--brand); border: 2px solid #fff; }
+
+  .field {
+    min-height: var(--tap-min);
+    padding: 0 var(--space-3);
+    border-radius: var(--r-sm);
+    background-color: var(--glass-tint-hover);
+    border: 1px solid var(--glass-border-strong);
+    color: var(--text-primary);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .field[aria-invalid="true"] { border-color: var(--loss-fg); }
+  select.field option { background-color: var(--felt-3); color: #fff; }
+
+  .stale { opacity: 0.55; transition: opacity var(--dur-base) var(--ease-standard); }
+}
+
+@keyframes bsl-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bsl-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes bsl-rise-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes bsl-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-content[data-state="open"] { animation: bsl-fade-in var(--dur-base) linear; }
+  .skeleton-pulse { animation: none; }
+  .reason-tip { transition: opacity var(--dur-quick) linear; translate: -50% 0; }
+}
+
+/* Play screen grid (screens.md §1/§2): HUD corners never overlap the card zone on desktop. */
+@layer components {
+  .play-grid {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: "bank count" "tools shoe" "table table" "dock dock";
+  }
+  .play-grid[data-count="false"] { grid-template-areas: "bank bank" "tools shoe" "table table" "dock dock"; }
+  @media (min-width: 1024px) {
+    .play-grid,
+    .play-grid[data-count="false"] {
+      column-gap: var(--space-6);
+      row-gap: var(--space-4);
+      grid-template-columns: 240px minmax(0, 1fr) 240px;
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-areas: "bank table count" "tools table shoe" ". table ." "dock dock dock";
+    }
+    .play-grid[data-count="false"] { grid-template-areas: "bank table shoe" "tools table ." ". table ." "dock dock dock"; }
+  }
+  .area-bank { grid-area: bank; }
+  .area-count { grid-area: count; }
+  .area-tools { grid-area: tools; }
+  .area-shoe { grid-area: shoe; }
+  .area-table { grid-area: table; }
+  .area-dock { grid-area: dock; }
+
+  .player-zone { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--space-4); }
+  .player-zone[data-hands="3"], .player-zone[data-hands="4"] {
+    display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: var(--space-3) var(--space-4);
+  }
+  @media (min-width: 1024px) {
+    .player-zone { gap: var(--space-12); }
+  }
+  @media (min-width: 1100px) {
+    .player-zone[data-hands="3"], .player-zone[data-hands="4"] { display: flex; gap: var(--space-6); }
+  }
+}

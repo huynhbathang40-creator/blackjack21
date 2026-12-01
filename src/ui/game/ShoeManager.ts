@@ -1,4 +1,5 @@
-import { createShoe, FallbackShoe, type Card, type Shoe, type ShoeError, type ShoeMode, type ShoeSource } from "../../shoe";
+import type { Card } from "../../engine";
+import { createShoe, FallbackShoe, type Shoe, type ShoeError, type ShoeMode, type ShoeSource } from "../../shoe";
 
 export interface ShoeInfo {
   readonly decks: number;

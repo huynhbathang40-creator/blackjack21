@@ -28,7 +28,7 @@ export function AnnouncerProvider({ children }: { readonly children: ReactNode }
     buffer.current[channel].push(message);
     if (timer.current[channel] !== undefined) return;
     timer.current[channel] = setTimeout(() => {
-      timer.current[channel] = undefined;
+      delete timer.current[channel];
       const msg = buffer.current[channel].join(" ");
       buffer.current[channel] = [];
       // A trailing invisible toggle makes a repeated message still count as a change.
