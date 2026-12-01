@@ -188,3 +188,14 @@ describe("rule changes apply from the next round (edge case 68, core part)", () 
     expect(t.net).toBe(-1);
   });
 });
+
+describe("known defects (tracked; flip to a normal `it` when fixed)", () => {
+  // BUG-003: split-ace hands are forced to "stood" as soon as their second card lands, so a
+  // re-split is never offered even with resplitAces on. RSA is not in the draft UI (rules-spec §6),
+  // but RulesConfig accepts it and the simulator would silently ignore it.
+  it.fails("BUG-003: resplitAces on → A,A,A lets the first split hand re-split", () => {
+    const t = table(["A", "6", "A", "T", "A", "5"], { rules: { resplitAces: true } }).do("SPLIT");
+    expect(t.state.player.hands[0]!.cards.map((c) => c.value)).toEqual(["ACE", "ACE"]);
+    expect(legalActions(t.state)).toContain("SPLIT");
+  });
+});

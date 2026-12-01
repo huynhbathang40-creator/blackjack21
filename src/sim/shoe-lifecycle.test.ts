@@ -10,7 +10,7 @@ import { cutCardPosition, needsReshuffle } from "../engine/cutCard";
 import { legalPlayActions } from "../engine/legal";
 import { roundReducer } from "../engine/reducer";
 import { DEFAULT_RULES, type RulesConfig } from "../engine/rules";
-import { initialRoundState, type RoundState } from "../engine/types";
+import { initialRoundState } from "../engine/types";
 import { visibleCards } from "../engine/visible";
 import { LocalShoe } from "../shoe/LocalShoe";
 import { makePolicy, playRoundSync } from "./autoplay";
@@ -78,12 +78,8 @@ describe("cut card between rounds (edge cases 58, 59)", () => {
       insurance: () => false,
       act: (s) => (legalPlayActions(s).includes("HIT") ? "HIT" : "STAND"),
     };
-    let end: RoundState | null = null;
-    for (let n = 0; n < 5 && shoe.dealt() <= 234; n++) {
-      const start = roundReducer(initialRoundState(DEFAULT_RULES, null, 1), { type: "PLACE_BET", amount: 1 });
-      end = playRoundSync(start, shoe, greedy, null);
-      expect(end.phase).toBe("roundOver");
-    }
+    const start = roundReducer(initialRoundState(DEFAULT_RULES, null, 1), { type: "PLACE_BET", amount: 1 });
+    expect(playRoundSync(start, shoe, greedy, null).phase).toBe("roundOver");
     expect(shoe.dealt()).toBeGreaterThan(234);
     expect(shoe.generation).toBe(g); // no shuffle inside a round
     expect(needsReshuffle(shoe.remaining(), shoe.totalCards, 0.75)).toBe(true); // next round reshuffles first
@@ -154,7 +150,7 @@ describe("shoe runs out mid-round (edge case 60)", () => {
     for (const x of log.filter((y) => y.dealt === 0)) expect(x.runningCount).toBe(0);
   });
 
-  it("after an emergency reshuffle, needsReshuffle alone does NOT trigger the full reshuffle (callers must check midRoundReshuffle; see BUG-002)", () => {
+  it("after an emergency reshuffle, needsReshuffle alone does NOT trigger the full reshuffle (callers must check midRoundReshuffle; see BUG-001)", () => {
     const shoe = new LocalShoe({ decks: 1, seed: 11 });
     shoe.drawSync(45);
     shoe.markRoundStart();

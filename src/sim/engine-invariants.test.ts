@@ -4,14 +4,14 @@
 import { describe, expect, it } from "vitest";
 import { LocalShoe } from "../shoe/LocalShoe";
 import { mulberry32 } from "../shoe/rng";
-import { isAce, isTenValue } from "./cards";
-import { needsReshuffle } from "./cutCard";
-import { dealerShouldHit } from "./dealer";
-import { handValue, isBlackjack } from "./hand";
-import { legalActions } from "./legal";
-import { roundReducer } from "./reducer";
-import { DEFAULT_RULES, type RulesConfig } from "./rules";
-import { initialRoundState, type GameEvent, type RoundState, type UserEventType } from "./types";
+import { isAce, isTenValue } from "../engine/cards";
+import { needsReshuffle } from "../engine/cutCard";
+import { dealerShouldHit } from "../engine/dealer";
+import { handValue, isBlackjack } from "../engine/hand";
+import { legalActions } from "../engine/legal";
+import { roundReducer } from "../engine/reducer";
+import { DEFAULT_RULES, type RulesConfig } from "../engine/rules";
+import { initialRoundState, type GameEvent, type RoundState, type UserEventType } from "../engine/types";
 
 function deepFreeze<T>(o: T): T {
   if (o && typeof o === "object" && !Object.isFrozen(o)) {
@@ -47,7 +47,8 @@ function checkInvariants(s: RoundState, base: number, bankrollAtDeal: number): v
     if (h.cards.length < 2) continue; // mid-split, waiting for the second card
     const { total } = handValue(h.cards);
     expect(h.status === "busted").toBe(total > 21);
-    if (total === 21) expect(h.status).not.toBe("playing");
+    // A natural stays "playing" only during the insurance prompt; the peek then marks it "blackjack".
+    if (total === 21 && s.phase !== "insurance") expect(h.status).not.toBe("playing");
     if (h.splitAces && !rules.hitSplitAces) expect(h.cards).toHaveLength(2);
     if (h.doubled) {
       // 2 cards while the double's one card is still pending, then exactly 3.
